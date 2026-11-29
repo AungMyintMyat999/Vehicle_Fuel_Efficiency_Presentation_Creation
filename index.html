@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Araçlarda Yakıt ve Enerji Tasarrufu — Mühendislik Referans Sunumu</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F6F5F0',
+            paperDark: '#ECEAE1',
+            cobalt: '#1644D6',
+            cobaltMid: '#3B66E3',
+            cobaltSoft: '#6E8EEF',
+            cobaltTint: '#A8BCF7',
+            cobaltWash: '#DCE4FC',
+            ink: '#1E242B',
+            inkMuted: '#4A5568',
+            hairline: '#D0CEC4',
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Engineering Reference Manual Custom Styles */
+    body {
+      background-color: #E5E3DA;
+      color: #1E242B;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle archival paper grain texture */
+    .paper-sheet {
+      background-color: #F6F5F0;
+      background-image: radial-gradient(rgba(22, 68, 214, 0.04) 1px, transparent 0);
+      background-size: 20px 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Direct inline editing visual feedback */
+    [contenteditable="true"] {
+      outline: none;
+      border-radius: 4px;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .edit-active [contenteditable="true"]:hover {
+      background-color: rgba(22, 68, 214, 0.05);
+      box-shadow: 0 0 0 1px rgba(22, 68, 214, 0.35);
+      cursor: text;
+    }
+    .edit-active [contenteditable="true"]:focus {
+      background-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 0 2px #1644D6;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ECEAE1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B8B5A8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #1644D6;
+    }
+
+    /* Fullscreen presentation adjustments */
+    :fullscreen .app-chrome {
+      display: none !important;
+    }
+    :fullscreen .stage-wrapper {
+      padding: 0 !important;
+      height: 100vh !important;
+      background: #11151C !important;
+    }
+    :fullscreen .paper-sheet {
+      max-width: 1440px !important;
+      height: 92vh !important;
+      margin: auto !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col edit-active">
+
+  <!-- TOP ENGINEERING CONTROL BAR -->
+  <header class="app-chrome bg-[#F6F5F0] border-b border-hairline px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+    <!-- Brand / Manual Code -->
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded bg-cobalt text-paper font-mono font-bold text-xs flex items-center justify-center tracking-tighter">
+        ENG
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-[11px] uppercase tracking-widest text-cobalt font-semibold">TEKNİK REFERANS KILAVUZU // 2026</span>
+          <span class="hidden sm:inline-block text-hairline">|</span>
+          <span class="hidden sm:inline-block font-mono text-[11px] text-inkMuted">45 DK SUNUM MODU</span>
+        </div>
+        <h1 class="font-display font-bold text-sm sm:text-base text-ink leading-tight">Araçlarda Yakıt ve Enerji Tasarrufu</h1>
+      </div>
+    </div>
+
+    <!-- Action Controls -->
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Edit Mode Toggle -->
+      <button id="toggleEditBtn" onclick="toggleEditMode()" class="px-3 py-1.5 rounded border border-cobalt bg-cobaltWash text-cobalt font-mono text-xs font-semibold flex items-center gap-1.5 hover:bg-cobalt hover:text-white transition">
+        <span id="editDot" class="w-2 h-2 rounded-full bg-cobalt"></span>
+        <span id="editLabel">DÜZENLEME AÇIK</span>
+      </button>
+
+      <!-- Add New Slide -->
+      <button onclick="openAddSlideModal()" class="px-3 py-1.5 rounded border border-hairline bg-white text-ink font-mono text-xs font-medium hover:border-cobalt hover:text-cobalt transition">
+        + YENİ SLAYT EKLE
+      </button>
+
+      <!-- Delete Current Slide (if > 1) -->
+      <button onclick="deleteCurrentSlide()" title="Mevcut Slaytı Sil" class="px-2.5 py-1.5 rounded border border-hairline bg-white text-inkMuted font-mono text-xs hover:border-red-600 hover:text-red-600 transition">
+        SİL
+      </button>
+
+      <!-- Toggle Speaker Notes -->
+      <button id="toggleNotesBtn" onclick="toggleNotesDrawer()" class="px-3 py-1.5 rounded border border-hairline bg-white text-ink font-mono text-xs font-medium hover:border-cobalt hover:text-cobalt transition">
+        KONUŞMA NOTLARI
+      </button>
+
+      <!-- Fullscreen Mode -->
+      <button onclick="toggleFullscreen()" class="px-3 py-1.5 rounded bg-cobalt text-white font-mono text-xs font-semibold hover:bg-cobaltMid transition">
+        TAM EKRAN SUNUM
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT SIDEBAR: SLIDE INDEX & MODULE NAVIGATION -->
+    <aside class="app-chrome w-full lg:w-72 bg-[#EFEDE6] border-b lg:border-b-0 lg:border-r border-hairline flex flex-col max-h-48 lg:max-h-[calc(100vh-57px)]">
+      <div class="px-3 py-2 border-b border-hairline flex items-center justify-between bg-[#E8E5DC]">
+        <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-inkMuted">İÇİNDEKİLER (SLAYTLAR)</span>
+        <span id="sidebarCount" class="font-mono text-[11px] font-bold text-cobalt">18 SLAYT</span>
+      </div>
+      <div id="slideList" class="flex-1 overflow-x-auto lg:overflow-y-auto flex lg:flex-col gap-1.5 p-2">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE + BOTTOM SPEAKER NOTES -->
+    <main class="flex-1 flex flex-col overflow-y-auto bg-[#E5E3DA]">
+
+      <!-- SLIDE CANVAS STAGE -->
+      <div class="stage-wrapper flex-1 flex flex-col items-center justify-center p-3 sm:p-6 lg:p-8">
+
+        <!-- THE ENGINEERING REFERENCE SHEET (16:9 Aspect Frame on Desktop, Fluid on Mobile) -->
+        <article id="slideSheet" class="paper-sheet w-full max-w-5xl rounded-lg border border-hairline flex flex-col justify-between p-5 sm:p-8 lg:p-10 min-h-[540px] lg:min-h-[600px] relative transition-all">
+
+          <!-- TOP TECHNICAL HEADER BAR -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-cobalt/30">
+            <div class="flex items-center gap-2.5">
+              <span id="slideModuleBadge" contenteditable="true" class="font-mono text-[11px] font-bold uppercase tracking-widest text-cobalt bg-cobaltWash px-2 py-0.5 rounded">
+                BÖLÜM 1 // ENERJİ TERMODİNAMİĞİ
+              </span>
+              <span id="slideTimingBadge" contenteditable="true" class="font-mono text-[11px] uppercase tracking-wider text-inkMuted">
+                SÜRE: ~2.5 DK
+              </span>
+            </div>
+            <div class="font-mono text-xs font-semibold text-cobalt tracking-widest">
+              SAYFA <span id="slideNumberHeader">01</span> / <span id="slideTotalHeader">18</span>
+            </div>
+          </div>
+
+          <!-- DYNAMIC SLIDE BODY CONTENT -->
+          <div id="slideBody" class="flex-1 py-4 flex flex-col justify-center">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- BOTTOM TECHNICAL MANUAL FOOTER -->
+          <div class="pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-inkMuted">
+            <span>ARAÇLARDA YAKIT VE ENERJİ TASARRUFU — MÜHENDİSLİK BRİFİNGİ</span>
+            <div class="flex items-center gap-3">
+              <span class="hidden sm:inline">TEK MÜREKKEP BASKI // KOBALT #1644D6</span>
+              <span id="slideFooterCode" class="text-cobalt font-semibold">REF-2026-01</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- BOTTOM NAVIGATION CONTROLS -->
+        <div class="app-chrome w-full max-w-5xl mt-4 flex items-center justify-between gap-4">
+          <button onclick="prevSlide()" class="px-4 py-2 rounded border border-hairline bg-[#F6F5F0] text-ink font-mono text-xs font-semibold hover:border-cobalt hover:text-cobalt transition flex items-center gap-2">
+            ← ÖNCEKİ SLAYT
+          </button>
+
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs text-inkMuted">SLAYT</span>
+            <span id="navCounter" class="font-mono text-sm font-bold text-cobalt">01 / 18</span>
+            <span class="hidden sm:inline font-mono text-[11px] text-inkMuted ml-2">(Klavye ← → tuşlarını kullanabilirsiniz)</span>
+          </div>
+
+          <button onclick="nextSlide()" class="px-4 py-2 rounded bg-cobalt text-white font-mono text-xs font-semibold hover:bg-cobaltMid transition flex items-center gap-2">
+            SONRAKİ SLAYT →
+          </button>
+        </div>
+      </div>
+
+      <!-- COLLAPSIBLE SPEAKER NOTES DRAWER (45-MINUTE SCRIPT) -->
+      <section id="notesDrawer" class="app-chrome bg-[#F6F5F0] border-t-2 border-cobalt px-4 sm:px-8 py-4 transition-all">
+        <div class="max-w-5xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cobalt"></span>
+              <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-cobalt">
+                SEN NE ANLATACAKSIN? (45 DAKİKALIK SUNUM KONUŞMA METNİ — DÜZENLENEBİLİR)
+              </h3>
+            </div>
+            <span id="modulePacingInfo" class="font-mono text-[11px] text-inkMuted bg-[#ECEAE1] px-2.5 py-0.5 rounded">
+              BÖLÜM 1 TOPLAM SÜRE: ~8 DAKİKA
+            </span>
+          </div>
+          <div id="speakerNoteText" contenteditable="true" class="text-sm sm:text-base text-ink leading-relaxed bg-white/80 border border-hairline rounded p-3.5 min-h-[84px]">
+            <!-- Speaker note populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: ADD NEW CUSTOM SLIDE -->
+  <div id="addSlideModal" class="fixed inset-0 bg-ink/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#F6F5F0] border border-cobalt rounded-lg max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-hairline mb-4">
+        <h2 class="font-display font-bold text-lg text-cobalt">Yeni Teknik Slayt Ekle</h2>
+        <button onclick="closeAddSlideModal()" class="font-mono text-xs text-inkMuted hover:text-ink">KAPAT [ESC]</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-mono text-[11px] uppercase text-inkMuted mb-1">Bölüm Etiketi</label>
+          <input id="newSlideModule" type="text" value="EK BÖLÜM // ÖZEL TEKNİK NOT" class="w-full px-3 py-2 rounded border border-hairline bg-white font-mono text-xs focus:border-cobalt outline-none" />
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] uppercase text-inkMuted mb-1">Slayt Başlığı</label>
+          <input id="newSlideTitle" type="text" placeholder="Örn: Türkiye'de ÖTV Sistemi ve Küçük Hacimli Motorlar" class="w-full px-3 py-2 rounded border border-hairline bg-white font-display font-bold text-cobalt focus:border-cobalt outline-none" />
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] uppercase text-inkMuted mb-1">Kısa Teknik Maddeler (Her satıra bir madde)</label>
+          <textarea id="newSlideBullets" rows="3" placeholder="1.6L altı motorlarda vergi avantajı&#10;Turbo besleme ile yüksek tork verimi&#10;Şehir içi dur-kalk tüketim optimizasyonu" class="w-full px-3 py-2 rounded border border-hairline bg-white text-xs focus:border-cobalt outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] uppercase text-inkMuted mb-1">Konuşma Notu (Sen Ne Anlatacaksın?)</label>
+          <textarea id="newSlideNote" rows="3" placeholder="Sınıfta bu slaytı anlatırken söyleyeceğin doğal konuşma metni..." class="w-full px-3 py-2 rounded border border-hairline bg-white text-xs focus:border-cobalt outline-none"></textarea>
+        </div>
+      </div>
+      <div class="mt-5 pt-3 border-t border-hairline flex justify-end gap-2">
+        <button onclick="closeAddSlideModal()" class="px-4 py-2 rounded border border-hairline bg-white font-mono text-xs text-inkMuted">İPTAL</button>
+        <button onclick="confirmAddSlide()" class="px-4 py-2 rounded bg-cobalt text-white font-mono text-xs font-semibold hover:bg-cobaltMid">SLAYTI EKLE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION (No alert() used) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 bg-ink text-paper font-mono text-xs px-4 py-2.5 rounded shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    Bildirim
+  </div>
+
+  <script>
+    // =========================================================================
+    // 18-SLIDE ENGINEERING REFERENCE MANUAL DATA (TURKISH + SPEAKER SCRIPT)
+    // =========================================================================
+    const slidesData = [
+      // BÖLÜM 1
+      {
+        id: 1,
+        module: "BÖLÜM 1 // ENERJİ NEREYE GİDİYOR?",
+        pacing: "BÖLÜM 1 TOPLAM SÜRE: ~8 DAKİKA",
+        duration: "~2.5 DK",
+        title: "Araçlarda Yakıt ve Enerji Tasarrufu",
+        subtitle: "Mühendislik Prensipleri, Fiziksel Kayıplar ve Sürüş Dinamikleri — 2026 EDİSYONU",
+        note: "Arkadaşlar merhaba. Bugün araçlarda tasarruf konusunu sadece 'ayağımızı gazdan çekelim, az yakalım' seviyesinde değil, işin biraz daha mutfağına, yani mühendislik ve fizik tarafına inerek konuşacağız. Tasarruf dediğimiz şey aslında tek bir noktada bitmiyor; motorun içindeki yanmadan lastiğin asfalta değdiği noktaya kadar uzanan bir zincir.",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Left Column: Tight Cobalt Grotesk Title & 4 Pillars -->
+            <div class="lg:col-span-6 space-y-5">
+              <div>
+                <div class="font-mono text-[11px] uppercase tracking-widest text-cobalt mb-2">OTOMOTİV MÜHENDİSLİĞİ TEKNİK BRİFİNGİ</div>
+                <h2 contenteditable="true" class="font-display font-bold text-3xl sm:text-4xl lg:text-[42px] text-cobalt leading-[1.08] tracking-tight pb-3 border-b border-cobalt">
+                  Araçlarda Yakıt ve Enerji Tasarrufu
+                </h2>
+                <p contenteditable="true" class="mt-3 text-sm sm:text-base text-inkMuted font-medium">
+                  Mühendislik Prensipleri, Fiziksel Kayıplar ve Sürüş Dinamikleri (2026)
+                </p>
+              </div>
+
+              <!-- 4 Core Module Pillars -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div class="border border-hairline bg-white/60 p-3 rounded">
+                  <div class="font-mono text-[10px] text-cobalt font-bold">01 // TERMODİNAMİK</div>
+                  <div contenteditable="true" class="font-sans text-xs font-semibold text-ink mt-0.5">Termodinamik Kayıplar</div>
+                </div>
+                <div class="border border-hairline bg-white/60 p-3 rounded">
+                  <div class="font-mono text-[10px] text-cobalt font-bold">02 // FİZİK & DİRENÇ</div>
+                  <div contenteditable="true" class="font-sans text-xs font-semibold text-ink mt-0.5">Mekanik ve Aerodinamik Direnç</div>
+                </div>
+                <div class="border border-hairline bg-white/60 p-3 rounded">
+                  <div class="font-mono text-[10px] text-cobalt font-bold">03 // İNSAN FAKTÖRÜ</div>
+                  <div contenteditable="true" class="font-sans text-xs font-semibold text-ink mt-0.5">Sürücü Alışkanlıkları</div>
+                </div>
+                <div class="border border-hairline bg-white/60 p-3 rounded">
+                  <div class="font-mono text-[10px] text-cobalt font-bold">04 // ELEKTRİFİKASYON</div>
+                  <div contenteditable="true" class="font-sans text-xs font-semibold text-ink mt-0.5">Hibrit ve Elektrikli Sistemler</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Isometric Exploded-View Line Drawing with Leader Lines -->
+            <div class="lg:col-span-6 flex items-center justify-center">
+              <svg viewBox="0 0 460 360" class="w-full max-w-md h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Vertical Isometric Exploded Axis Dashed Lines -->
+                <line x1="125" y1="65" x2="125" y2="305" stroke="#1644D6" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.55"/>
+                <line x1="175" y1="75" x2="175" y2="315" stroke="#1644D6" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.55"/>
+                <line x1="225" y1="85" x2="225" y2="325" stroke="#1644D6" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.55"/>
+
+                <!-- 1. CYLINDER HEAD (Top Isometric Block) -->
+                <g stroke="#1644D6" stroke-width="1.3">
+                  <polygon points="85,55 215,25 270,48 140,78" fill="#DCE4FC"/>
+                  <polygon points="85,55 140,78 140,104 85,81" fill="#F6F5F0"/>
+                  <polygon points="140,78 270,48 270,74 140,104" fill="#EEF2FE"/>
+                  <!-- Valve springs on top -->
+                  <ellipse cx="135" cy="48" rx="8" ry="4" fill="#F6F5F0"/>
+                  <ellipse cx="178" cy="39" rx="8" ry="4" fill="#F6F5F0"/>
+                  <ellipse cx="220" cy="30" rx="8" ry="4" fill="#F6F5F0"/>
+                </g>
+
+                <!-- 2. PISTON ASSEMBLY (3 Isometric Pistons) -->
+                <g stroke="#1644D6" stroke-width="1.3">
+                  <!-- Piston 1 -->
+                  <ellipse cx="125" cy="135" rx="16" ry="7" fill="#1644D6"/>
+                  <path d="M109,135 L109,156 C109,160 141,160 141,156 L141,135" fill="#F6F5F0"/>
+                  <line x1="125" y1="159" x2="125" y2="192" stroke-width="2.5"/>
+                  <circle cx="125" cy="196" r="6" fill="#DCE4FC"/>
+                  <!-- Piston 2 -->
+                  <ellipse cx="175" cy="125" rx="16" ry="7" fill="#1644D6"/>
+                  <path d="M159,125 L159,146 C159,150 191,150 191,146 L191,125" fill="#F6F5F0"/>
+                  <line x1="175" y1="149" x2="175" y2="182" stroke-width="2.5"/>
+                  <circle cx="175" cy="186" r="6" fill="#DCE4FC"/>
+                  <!-- Piston 3 -->
+                  <ellipse cx="225" cy="115" rx="16" ry="7" fill="#1644D6"/>
+                  <path d="M209,115 L209,136 C209,140 241,140 241,136 L241,115" fill="#F6F5F0"/>
+                  <line x1="225" y1="139" x2="225" y2="172" stroke-width="2.5"/>
+                  <circle cx="225" cy="176" r="6" fill="#DCE4FC"/>
+                </g>
+
+                <!-- 3. ENGINE BLOCK (Isometric Castings) -->
+                <g stroke="#1644D6" stroke-width="1.3">
+                  <polygon points="85,222 215,192 270,215 140,245" fill="#DCE4FC"/>
+                  <polygon points="85,222 140,245 140,295 85,272" fill="#EEF2FE"/>
+                  <polygon points="140,245 270,215 270,265 140,295" fill="#A8BCF7" fill-opacity="0.45"/>
+                  <!-- Cylinder Bores -->
+                  <ellipse cx="132" cy="222" rx="14" ry="6" fill="#6E8EEF"/>
+                  <ellipse cx="177" cy="212" rx="14" ry="6" fill="#6E8EEF"/>
+                  <ellipse cx="222" cy="202" rx="14" ry="6" fill="#6E8EEF"/>
+                </g>
+
+                <!-- 4. CRANKSHAFT (Bottom Rotational Axis) -->
+                <g stroke="#1644D6" stroke-width="1.4">
+                  <line x1="82" y1="328" x2="275" y2="285" stroke-width="3"/>
+                  <rect x="115" y="302" width="14" height="32" rx="3" transform="rotate(-12 115 302)" fill="#DCE4FC"/>
+                  <rect x="165" y="291" width="14" height="32" rx="3" transform="rotate(-12 165 291)" fill="#DCE4FC"/>
+                  <rect x="215" y="280" width="14" height="32" rx="3" transform="rotate(-12 215 280)" fill="#DCE4FC"/>
+                  <ellipse cx="275" cy="285" rx="8" ry="16" fill="#A8BCF7"/>
+                </g>
+
+                <!-- LEADER LINES & UPPERCASE MONO CALLOUTS -->
+                <!-- Callout 1 -->
+                <circle cx="248" cy="56" r="3" fill="#1644D6"/>
+                <line x1="248" y1="56" x2="315" y2="56" stroke="#1644D6" stroke-width="1"/>
+                <text x="322" y="59" fill="#1E242B" font-family="JetBrains Mono" font-size="10" font-weight="600">SİLİNDİR KAPAĞI</text>
+
+                <!-- Callout 2 -->
+                <circle cx="232" cy="128" r="3" fill="#1644D6"/>
+                <line x1="232" y1="128" x2="315" y2="128" stroke="#1644D6" stroke-width="1"/>
+                <text x="322" y="126" fill="#1E242B" font-family="JetBrains Mono" font-size="10" font-weight="600">PİSTON GRUBU</text>
+                <text x="322" y="139" fill="#1644D6" font-family="JetBrains Mono" font-size="9">TERMAL VERİM</text>
+
+                <!-- Callout 3 -->
+                <circle cx="242" cy="240" r="3" fill="#1644D6"/>
+                <line x1="242" y1="240" x2="315" y2="240" stroke="#1644D6" stroke-width="1"/>
+                <text x="322" y="243" fill="#1E242B" font-family="JetBrains Mono" font-size="10" font-weight="600">MOTOR BLOĞU</text>
+
+                <!-- Callout 4 -->
+                <circle cx="248" cy="292" r="3" fill="#1644D6"/>
+                <line x1="248" y1="292" x2="315" y2="292" stroke="#1644D6" stroke-width="1"/>
+                <text x="322" y="295" fill="#1E242B" font-family="JetBrains Mono" font-size="10" font-weight="600">KRANK MİLİ</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+
+      // SLAYT 2
+      {
+        id: 2,
+        module: "BÖLÜM 1 // ENERJİ NEREYE GİDİYOR?",
+        pacing: "BÖLÜM 1 TOPLAM SÜRE: ~8 DAKİKA",
+        duration: "~2.5 DK",
+        title: "Tasarruf Neden Sadece Cüzdan Meselesi Değil?",
+        subtitle: "Toplam Sahip Olma Maliyeti (TCO), Motor Ömrü ve Çevresel Etki Dengesi",
+        note: "Bir aracın ömrü boyunca cebimizden çıkan paranın neredeyse yarısı yakıta gidiyor. Ama mesele sadece yakıt faturası değil. Verimsiz yanan her damla yakıt, motorun içinde kurum birikmesine, parçaların erken aşınmasına ve şehir havasının kirlenmesine yol açıyor. Yani tasarruflu kullanmak hem cebi hem de motorun ömrünü koruyor.",
+        render: () => `
+          <div class="space-y-5">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Tasarruf Neden Sadece Cüzdan Meselesi Değil?
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <!-- Left: Stacked Area Chart (Single-Hue Cobalt Ramp) -->
+              <div class="lg:col-span-7 bg-white/70 border border-hairline rounded p-4">
+                <div class="font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-2">
+                  ARAÇ KULLANIM ÖMRÜ BOYUNCA KÜMÜLATİF MALİYET & EMİSYON EĞRİSİ
+                </div>
+                <svg viewBox="0 0 460 240" class="w-full h-auto">
+                  <!-- Grid lines -->
+                  <line x1="45" y1="30" x2="45" y2="195" stroke="#D0CEC4" stroke-width="1"/>
+                  <line x1="45" y1="195" x2="435" y2="195" stroke="#1644D6" stroke-width="1.2"/>
+                  <line x1="45" y1="140" x2="435" y2="140" stroke="#D0CEC4" stroke-dasharray="3 3"/>
+                  <line x1="45" y1="85" x2="435" y2="85" stroke="#D0CEC4" stroke-dasharray="3 3"/>
+
+                  <!-- Stacked Area 3 (Top): Emisyon & Çevresel Maliyet -->
+                  <polygon points="45,195 123,148 201,112 279,78 357,48 435,24 435,195" fill="#DCE4FC"/>
+                  <!-- Stacked Area 2 (Mid): Bakım & Aşınma Gideri -->
+                  <polygon points="45,195 123,162 201,134 279,108 357,84 435,62 435,195" fill="#6E8EEF"/>
+                  <!-- Stacked Area 1 (Base): Doğrudan Yakıt Gideri (~%45 TCO) -->
+                  <polygon points="45,195 123,174 201,155 279,136 357,118 435,102 435,195" fill="#1644D6"/>
+
+                  <!-- X-Axis Years -->
+                  <text x="45" y="212" font-family="JetBrains Mono" font-size="10" fill="#4A5568">0 YIL</text>
+                  <text x="190" y="212" font-family="JetBrains Mono" font-size="10" fill="#4A5568">5 YIL</text>
+                  <text x="345" y="212" font-family="JetBrains Mono" font-size="10" fill="#4A5568">10 YIL</text>
+
+                  <!-- Legend inside Chart -->
+                  <rect x="60" y="22" width="10" height="10" fill="#1644D6"/>
+                  <text x="75" y="31" font-family="JetBrains Mono" font-size="9.5" fill="#1E242B">YAKIT GİDERİ (~%45)</text>
+
+                  <rect x="200" y="22" width="10" height="10" fill="#6E8EEF"/>
+                  <text x="215" y="31" font-family="JetBrains Mono" font-size="9.5" fill="#1E242B">BAKIM & AŞINMA</text>
+
+                  <rect x="325" y="22" width="10" height="10" fill="#DCE4FC" stroke="#1644D6" stroke-width="0.5"/>
+                  <text x="340" y="31" font-family="JetBrains Mono" font-size="9.5" fill="#1E242B">CO₂ & NOx</text>
+                </svg>
+              </div>
+
+              <!-- Right: Hairline Spec Ledger -->
+              <div class="lg:col-span-5 space-y-4">
+                <div class="border-l-2 border-cobalt pl-3">
+                  <div class="font-mono text-[11px] font-bold text-cobalt uppercase">TOPLAM SAHİP OLMA MALİYETİ (TCO)</div>
+                  <div contenteditable="true" class="font-display font-bold text-2xl text-ink mt-0.5">Yakıt Gideri: ~%45</div>
+                  <p contenteditable="true" class="text-xs text-inkMuted mt-1">Satın alma bedeli ve vergiler hariç, işletme maliyetlerinin en büyük kalemi yakıttır.</p>
+                </div>
+
+                <div class="border-t border-hairline pt-3">
+                  <div class="font-mono text-[11px] font-bold text-cobalt uppercase">MEKANİK SAĞLIK & KURUM BİRİKİMİ</div>
+                  <p contenteditable="true" class="text-xs text-ink mt-1 leading-relaxed">
+                    Verimsiz yanma; EGR valfi, DPF (partikül filtresi) ve enjektörlerde erken kurum birikmesine yol açarak ağır bakım maliyetlerini tetikler.
+                  </p>
+                </div>
+
+                <div class="border-t border-hairline pt-3">
+                  <div class="font-mono text-[11px] font-bold text-cobalt uppercase">KARBON VE NOx EMİSYONU</div>
+                  <p contenteditable="true" class="text-xs text-ink mt-1 leading-relaxed">
+                    Yakılan her <strong>1 litre benzin ≈ 2.31 kg CO₂</strong>; her <strong>1 litre dizel ≈ 2.68 kg CO₂</strong> salınımı üretir.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLAYT 3
+      {
+        id: 3,
+        module: "BÖLÜM 1 // ENERJİ NEREYE GİDİYOR?",
+        pacing: "BÖLÜM 1 TOPLAM SÜRE: ~8 DAKİKA",
+        duration: "~3.0 DK",
+        title: "Depoya Koyduğumuz Yakıtın Gerçek Akıbeti",
+        subtitle: "İçten Yanmalı Bir Motorda Termodinamik Enerji Dengesi (%100 Yakıt → %30 Hareket)",
+        note: "Şu grafiğe özellikle dikkat etmenizi istiyorum. İstasyona gidip depoya 100 liralık yakıt koyduğumuzda, bunun sadece 30 liralık kısmı tekerlekleri döndürmeye yarıyor. Geri kalan %70'lik kocaman kısım; radyatörden ısı olarak, egzozdan sıcak gaz olarak ve motor içi sürtünmelerle havaya karışıyor. İşte otomotiv mühendislerinin yıllardır savaştığı yer tam olarak bu kayıp %70'lik dilim.",
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Depoya Koyduğumuz Yakıtın Gerçek Akıbeti
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <!-- Waterfall Chart matching PDF Page 8 -->
+              <div class="lg:col-span-8">
+                <div class="font-mono text-[11px] uppercase tracking-wider text-ink mb-2">YAKIT ENERJİSİ YÜZDESİ (%) — ENERJİ AKIŞ YOLU</div>
+                <svg viewBox="0 0 540 265" class="w-full h-auto">
+                  <!-- Baseline -->
+                  <line x1="20" y1="210" x2="520" y2="210" stroke="#4A5568" stroke-width="1.2"/>
+
+                  <!-- Bar 1: 100% Total Chemical Fuel -->
+                  <rect x="35" y="40" width="68" height="170" fill="#4A5568"/>
+                  <text x="69" y="30" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="#1E242B">100</text>
+                  <text x="69" y="228" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#1E242B">TOPLAM YAKIT</text>
+                  <text x="69" y="241" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#1E242B">ENERJİSİ</text>
+
+                  <!-- Connector 1 -->
+                  <line x1="103" y1="40" x2="132" y2="40" stroke="#94A3B8" stroke-width="1"/>
+
+                  <!-- Bar 2: -32% Cooling Loss -->
+                  <rect x="132" y="40" width="68" height="54.4" fill="#94A3B8"/>
+                  <text x="166" y="30" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="#4A5568">-32</text>
+                  <text x="166" y="228" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#1E242B">SOĞUTMA</text>
+                  <text x="166" y="241" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#1E242B">KAYBI</text>
+
+                  <!-- Connector 2 -->
+                  <line x1="200" y1="94.4" x2="229" y2="94.4" stroke="#94A3B8" stroke-width="1"/>
+
+                  <!-- Bar 3: -30% Exhaust Heat -->
+                  <rect x="229" y="94.4" width="68" height="51" fill="#94A3B8"/>
+                  <text x="263" y="84" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="#4A5568">-30</text>
+                  <text x="263" y="228" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#1E242B">EGZOZ</text>
+                  <text x="263" y="241" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#1E242B">ISISI</text>
+
+                  <!-- Connector 3 -->
+                  <line x1="297" y1="145.4" x2="326" y2="145.4" stroke="#94A3B8" stroke-width="1"/>
+
+                  <!-- Bar 4: -8% Mechanical Friction -->
+                  <rect x="326" y="145.4" width="68" height="13.6" fill="#94A3B8"/>
+                  <text x="360" y="135" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="#4A5568">-8</text>
+                  <text x="360" y="228" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#1E242B">MEKANİK</text>
+                  <text x="360" y="241" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#1E242B">SÜRTÜNME</text>
+
+                  <!-- Connector 4 -->
+                  <line x1="394" y1="159" x2="423" y2="159" stroke="#1644D6" stroke-width="1"/>
+
+                  <!-- Bar 5: 30% Useful Work (Cobalt Highlight) -->
+                  <rect x="423" y="159" width="68" height="51" fill="#1644D6"/>
+                  <text x="457" y="149" text-anchor="middle" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#1644D6">30</text>
+                  <text x="457" y="228" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#1644D6">FAYDALI</text>
+                  <text x="457" y="241" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#1644D6">İŞ (HAREKET)</text>
+                </svg>
+              </div>
+
+              <!-- Right Spec Callout Panel -->
+              <div class="lg:col-span-4 border-l border-hairline pl-5 space-y-4">
+                <div>
+                  <div class="font-mono text-[11px] font-bold text-cobalt uppercase">TERMAL GERÇEKLİK</div>
+                  <p contenteditable="true" class="text-sm text-ink mt-1 leading-relaxed">
+                    Kimyasal yakıt enerjisinin yalnızca <strong>~%30’u</strong> tekerleklere faydalı mekanik iş olarak ulaşır.
+                  </p>
+                </div>
+                <div class="border-t border-hairline pt-3">
+                  <div class="font-mono text-[11px] font-bold text-cobalt uppercase">KAYIP %70 NEREYE GİDİYOR?</div>
+                  <ul class="mt-1.5 space-y-1 text-xs text-inkMuted font-mono">
+                    <li>• %32 Radyatör & Soğutma Suyu</li>
+                    <li>• %30 Egzoz Gazı & Katalizör</li>
+                    <li>• %8 Piston, Şanzıman & Pompa</li>
+                  </ul>
+                </div>
+                <div class="bg-cobaltWash/60 border border-cobalt/30 rounded p-2.5">
+                  <div class="font-mono text-[10px] font-bold text-cobalt">MÜHENDİSLİK HEDEFİ</div>
+                  <div contenteditable="true" class="text-xs text-ink mt-0.5">Kayıp %70'lik dilimden geri kazanılan her %3, yakıt tüketimini %10 düşürür.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // BÖLÜM 2
+      // SLAYT 4
+      {
+        id: 4,
+        module: "BÖLÜM 2 // MOTOR VE AKTARMA ORGANLARI",
+        pacing: "BÖLÜM 2 TOPLAM SÜRE: ~10 DAKİKA",
+        duration: "~2.5 DK",
+        title: "Yanma Verimliliği ve İdeal Karışım (14.7 : 1)",
+        subtitle: "Stokiyometrik Hava-Yakıt Oranı ve Yüksek Basınçlı Direkt Enjeksiyon",
+        note: "Motorun yakıtı en verimli şekilde yakabilmesi için silindirin içine giren hava ile yakıtın milimetrik bir oranda buluşması lazım: 14.7 birim havaya 1 birim yakıt. Eski tip sistemlerde yakıt daha kaba püskürtülürken, yeni nesil direkt enjeksiyon sistemleri yakıtı adeta bir sis bulutu gibi silindire basıyor. Bu da hem daha tam bir yanma sağlıyor hem de yakıt tüketimini ciddi oranda düşürüyor.",
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Yanma Verimliliği ve İdeal Karışım (14.7 : 1)
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <!-- Left: Isometric Cross-Section Combustion Diagram -->
+              <div class="lg:col-span-6 flex justify-center">
+                <svg viewBox="0 0 420 280" class="w-full max-w-sm h-auto" fill="none">
+                  <!-- Cylinder Wall Cutaway -->
+                  <path d="M110,65 L110,235 M250,65 L250,235" stroke="#1644D6" stroke-width="2"/>
+                  <path d="M95,65 L110,65 L110,95 L95,95 Z M250,65 L265,65 L265,95 L250,95 Z" fill="#DCE4FC" stroke="#1644D6"/>
+
+                  <!-- Spark Plug Top Center -->
+                  <rect x="171" y="20" width="18" height="36" fill="#F6F5F0" stroke="#1644D6" stroke-width="1.4"/>
+                  <line x1="180" y1="56" x2="180" y2="68" stroke="#1644D6" stroke-width="2"/>
+
+                  <!-- Direct Fuel Injector Angled -->
+                  <g transform="rotate(-32 135 55)">
+                    <rect x="126" y="22" width="14" height="38" fill="#A8BCF7" stroke="#1644D6" stroke-width="1.3"/>
+                  </g>
+                  <!-- Atomized Fuel Mist Cone -->
+                  <polygon points="145,66 175,112 135,115" fill="#1644D6" fill-opacity="0.16" stroke="#1644D6" stroke-dasharray="3 2"/>
+
+                  <!-- Flame Front & Compression Arrows -->
+                  <path d="M150,82 Q180,68 210,82" stroke="#1644D6" stroke-width="1.5"/>
+                  <line x1="145" y1="95" x2="145" y2="122" stroke="#1644D6" stroke-width="1.2"/>
+                  <polyline points="141,117 145,123 149,117" stroke="#1644D6" stroke-width="1.2"/>
+                  <line x1="180" y1="95" x2="180" y2="122" stroke="#1644D6" stroke-width="1.2"/>
+                  <polyline points="176,117 180,123 184,117" stroke="#1644D6" stroke-width="1.2"/>
+                  <line x1="215" y1="95" x2="215" y2="122" stroke="#1644D6" stroke-width="1.2"/>
+                  <polyline points="211,117 215,123 219,117" stroke="#1644D6" stroke-width="1.2"/>
+
+                  <!-- Piston Crown (Cobalt Solid Top) -->
+                  <ellipse cx="180" cy="138" rx="68" ry="14" fill="#1644D6"/>
+                  <path d="M112,138 L112,195 C112,208 248,208 248,195 L248,138" fill="#F6F5F0" stroke="#1644D6" stroke-width="1.4"/>
+                  <!-- Piston Rings -->
+                  <path d="M112,154 C140,164 220,164 248,154" stroke="#1644D6" stroke-width="1.2"/>
+                  <path d="M112,163 C140,173 220,173 248,163" stroke="#1644D6" stroke-width="1.2"/>
+                  <!-- Connecting Rod -->
+                  <rect x="172" y="204" width="16" height="58" fill="#DCE4FC" stroke="#1644D6" stroke-width="1.3"/>
+
+                  <!-- Leader Callouts -->
+                  <line x1="189" y1="36" x2="285" y2="36" stroke="#1644D6" stroke-width="1"/>
+                  <text x="290" y="39" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#1E242B">BUJİ (30.000 V)</text>
+
+                  <line x1="248" y1="138" x2="285" y2="138" stroke="#1644D6" stroke-width="1"/>
+                  <text x="290" y="141" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#1E242B">PİSTON TEPESİ</text>
+                </svg>
+              </div>
+
+              <!-- Right: Hairline Spec Ledger -->
+              <div class="lg:col-span-6 space-y-3">
+                <div class="border border-hairline bg-white/80 rounded overflow-hidden">
+                  <div class="bg-cobalt text-white font-mono text-[11px] px-3.5 py-2 font-semibold tracking-wider">
+                    YANMA ODASI TEKNİK PARAMETRELERİ
+                  </div>
+                  <div class="divide-y divide-hairline text-xs">
+                    <div class="p-3 flex justify-between items-center">
+                      <span class="font-mono text-inkMuted">STOKİYOMETRİK ORAN</span>
+                      <span contenteditable="true" class="font-mono font-bold text-cobalt text-sm">14.7 gr Hava / 1 gr Benzin</span>
+                    </div>
+                    <div class="p-3 flex justify-between items-center">
+                      <span class="font-mono text-inkMuted">DİREKT ENJEKSİYON BASINCI</span>
+                      <span contenteditable="true" class="font-mono font-bold text-ink text-sm">200 – 350 Bar</span>
+                    </div>
+                    <div class="p-3 flex justify-between items-center">
+                      <span class="font-mono text-inkMuted">SIKIŞTIRMA ORANI (MODERN)</span>
+                      <span contenteditable="true" class="font-mono font-bold text-ink text-sm">10.5:1 – 13.0:1</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div class="border border-hairline p-3 rounded bg-white/50">
+                    <div class="font-mono text-[10px] font-bold text-cobalt">01 // MİKRO ATOMİZASYON</div>
+                    <p contenteditable="true" class="text-xs text-ink mt-1">Yakıtın 15–20 mikronluk damlacıklar halinde püskürtülmesi yanma hızını ve verimini artırır.</p>
+                  </div>
+                  <div class="border border-hairline p-3 rounded bg-white/50">
+                    <div class="font-mono text-[10px] font-bold text-cobalt">02 // ATEŞLEME AVANSI</div>
+                    <p contenteditable="true" class="text-xs text-ink mt-1">ECU, üst ölü noktadan milisaniyeler önce ateşleme yaparak silindir basıncını maksimize eder.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLAYT 5
+      {
+        id: 5,
+        module: "BÖLÜM 2 // MOTOR VE AKTARMA ORGANLARI",
+        pacing: "BÖLÜM 2 TOPLAM SÜRE: ~10 DAKİKA",
+        duration: "~2.5 DK",
+        title: "Küçülen Motorlar: Downsizing ve Turbo",
+        subtitle: "2.0L Atmosferik Motor vs. 1.2L Turbo Beslemeli Motor Mühendislik Karşılaştırması",
+        note: "Eskiden 'güçlü araba büyük motorlu olur' mantığı vardı. Artık mühendisler motor hacmini küçültüp yanına bir turbo ekliyor. Neden? Çünkü küçük motorda hareket eden parça sayısı ve piston sürtünmesi daha azdır. Şehir içinde sakin giderken 1.2 litrelik ekonomik bir motor gibi davranır, sollamaya çıktığınızda ise turbo devreye girer ve 2.0 litrelik motor gücü verir.",
+        render: () => `
+          <div class="space-y-5">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Küçülen Motorlar: Downsizing ve Turbo
+              </h2>
+            </div>
+
+            <!-- 3 Key Metrics Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="border border-cobalt bg-cobaltWash/40 p-3.5 rounded">
+                <div class="font-mono text-[10px] uppercase text-cobalt font-bold">HACİM KÜÇÜLMESİ</div>
+                <div contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt mt-0.5">-%40</div>
+                <div class="text-xs text-inkMuted mt-0.5">Daha hafif motor bloğu</div>
+              </div>
+              <div class="border border-hairline bg-white/80 p-3.5 rounded">
+                <div class="font-mono text-[10px] uppercase text-inkMuted font-bold">SÜRTÜNME KAYBI AZALMASI</div>
+                <div contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-ink mt-0.5">-%18</div>
+                <div class="text-xs text-inkMuted mt-0.5">Daha az silindir ve yatak yüzeyi</div>
+              </div>
+              <div class="border border-cobalt bg-cobalt text-white p-3.5 rounded">
+                <div class="font-mono text-[10px] uppercase text-cobaltWash font-bold">ORTALAMA YAKIT TASARRUFU</div>
+                <div contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl mt-0.5">%15 – 20</div>
+                <div class="text-xs text-cobaltWash mt-0.5">Karma kullanım çevrimi</div>
+              </div>
+            </div>
+
+            <!-- Spec Comparison Ledger Table -->
+            <div class="border border-hairline rounded overflow-x-auto bg-white/80">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-cobalt bg-[#ECEAE1] font-mono text-[11px] uppercase">
+                    <th class="p-3 text-inkMuted">TEKNİK KRİTER</th>
+                    <th class="p-3 text-ink">2.0L ATMOSFERİK MOTOR</th>
+                    <th class="p-3 text-cobalt font-bold">1.2L TURBO BESLEMELİ (DOWNSIZED)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline">
+                  <tr>
+                    <td class="p-3 font-mono text-xs text-inkMuted">SİLİNDİR & AĞIRLIK</td>
+                    <td contenteditable="true" class="p-3">4 Silindir / ~145 kg</td>
+                    <td contenteditable="true" class="p-3 font-semibold text-cobalt">3 Silindir / ~98 kg (-47 kg avantaj)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-mono text-xs text-inkMuted">MAKSİMUM TORK</td>
+                    <td contenteditable="true" class="p-3">195 Nm @ 4.500 RPM</td>
+                    <td contenteditable="true" class="p-3 font-semibold text-cobalt">230 Nm @ 1.750 RPM (Alt devirde yüksek çekiş)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-mono text-xs text-inkMuted">POMPALAMA KAYBI</td>
+                    <td contenteditable="true" class="p-3">Yüksek (Kısmi gazda vakum direnci)</td>
+                    <td contenteditable="true" class="p-3 font-semibold text-cobalt">Düşük (Egzoz enerjisi türbinle geri kazanılır)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+      },
+
+      // SLAYT 6
+      {
+        id: 6,
+        module: "BÖLÜM 2 // MOTOR VE AKTARMA ORGANLARI",
+        pacing: "BÖLÜM 2 TOPLAM SÜRE: ~10 DAKİKA",
+        duration: "~2.5 DK",
+        title: "Şanzımanların Tasarrufa Etkisi",
+        subtitle: "Aktarma Organları Verimliliği: Manuel, Tork Konvertörlü, Çift Kavrama (DCT) ve CVT",
+        note: "Motor ne kadar verimli olursa olsun, ürettiği gücü tekerleğe aktaran şanzıman kötüyse yakıt boşa gider. Günümüzde otomatik viteslerin 8, hatta 9 ileri vitese çıkmasının temel sebebi hız yapmak değil; yüksek hızlarda bile motor devrini (RPM) olabildiğince düşük tutmaktır. Özellikle CVT şanzımanlar, vites geçişi olmadan motoru sürekli en az yaktığı devir aralığında tutarak bu konuda çok başarılı iş çıkarıyor.",
+        render: () => `
+          <div class="space-y-5">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Şanzımanların Tasarrufa Etkisi
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <!-- Left: Single-Hue Cobalt Bar / Funnel Comparison -->
+              <div class="lg:col-span-7 bg-white/75 border border-hairline rounded p-4 space-y-3.5">
+                <div class="font-mono text-[10px] uppercase tracking-wider text-inkMuted">
+                  MEKANİK GÜÇ AKTARIM VERİMLİLİĞİ & DEVİR OPTİMİZASYONU
+                </div>
+
+                <!-- Bar 1 -->
+                <div>
+                  <div class="flex justify-between font-mono text-xs mb-1">
+                    <span class="font-semibold text-ink">ESKİ TİP 4–5 İLERİ TORK KONVERTÖRLÜ</span>
+                    <span class="text-inkMuted">%84 – %86 Verim</span>
+                  </div>
+                  <div class="w-full h-5 bg-[#ECEAE1] rounded overflow-hidden">
+                    <div class="h-full bg-cobaltTint" style="width: 85%"></div>
+                  </div>
+                </div>
+
+                <!-- Bar 2 -->
+                <div>
+                  <div class="flex justify-between font-mono text-xs mb-1">
+                    <span class="font-semibold text-ink">6 İLERİ MANUEL ŞANZIMAN</span>
+                    <span class="text-inkMuted">%92 – %95 Verim (Sürücüye Bağlı)</span>
+                  </div>
+                  <div class="w-full h-5 bg-[#ECEAE1] rounded overflow-hidden">
+                    <div class="h-full bg-cobaltSoft" style="width: 93%"></div>
+                  </div>
+                </div>
+
+                <!-- Bar 3 -->
+                <div>
+                  <div class="flex justify-between font-mono text-xs mb-1">
+                    <span class="font-semibold text-ink">ÇİFT KAVRAMALI (DCT / DSG — 7–8 İLERİ)</span>
+                    <span class="text-cobalt font-bold">%94 – %96 Verim</span>
+                  </div>
+                  <div class="w-full h-5 bg-[#ECEAE1] rounded overflow-hidden">
+                    <div class="h-full bg-cobaltMid" style="width: 95%"></div>
+                  </div>
+                </div>
+
+                <!-- Bar 4 -->
+                <div>
+                  <div class="flex justify-between font-mono text-xs mb-1">
+                    <span class="font-bold text-cobalt">CVT (SÜREKLİ DEĞİŞKEN ORANLI ŞANZIMAN)</span>
+                    <span class="text-cobalt font-bold">İdeal RPM Kilidi (En Düşük Tüketim)</span>
+                  </div>
+                  <div class="w-full h-5 bg-[#ECEAE1] rounded overflow-hidden">
+                    <div class="h-full bg-cobalt" style="width: 98%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Engineering Notes -->
+              <div class="lg:col-span-5 space-y-3">
+                <div class="border border-hairline bg-white/60 p-3.5 rounded">
+                  <div class="font-mono text-[11px] font-bold text-cobalt">NEDEN 8 VE 9 İLERİ VİTES?</div>
+                  <p contenteditable="true" class="text-xs text-ink mt-1 leading-relaxed">
+                    Amaç son hızı artırmak değil; 120 km/s otoyol hızında motor devrini <strong>1.800 – 2.000 RPM</strong> bandında tutarak sürtünmeyi azaltmaktır.
+                  </p>
+                </div>
+                <div class="border border-hairline bg-white/60 p-3.5 rounded">
+                  <div class="font-mono text-[11px] font-bold text-cobalt">CVT (KASNAK) AVANTAJI</div>
+                  <p contenteditable="true" class="text-xs text-ink mt-1 leading-relaxed">
+                    Sabit dişli oranları yerine sonsuz oran sunarak motoru her hızda <strong>BSFC (Özgül Yakıt Tüketimi)</strong> haritasının en verimli noktasında çalıştırır.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLAYT 7
+      {
+        id: 7,
+        module: "BÖLÜM 2 // MOTOR VE AKTARMA ORGANLARI",
+        pacing: "BÖLÜM 2 TOPLAM SÜRE: ~10 DAKİKA",
+        duration: "~2.5 DK",
+        title: "Rölanti Yönetimi: Start-Stop ve Silindir Kapama",
+        subtitle: "Elektronik Kontrol Ünitesi (ECU) Tabanlı Akıllı Yakıt Kesme Algoritmaları",
+        note: "Kırmızı ışıkta beklerken araç hareket etmese bile motor saatte ortalama 0.8 litre yakıt yakmaya devam eder. Start-Stop sistemi bu boş beklemeleri keserek özellikle İstanbul veya Ankara gibi yoğun trafikli şehirlerde %8-10 civarında tasarruf sağlar. Bir diğer akıllı teknoloji de silindir kapama; uzun yolda düz bir zeminde giderken 4 silindirli bir motorun 2 silindiri uyku moduna geçer, araç sadece 2 silindirle yoluna devam eder.",
+        render: () => `
+          <div class="space-y-5">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Rölanti Yönetimi: Start-Stop ve Silindir Kapama
+              </h2>
+            </div>
+
+            <!-- SVG Engineering Logic Flow Diagram -->
+            <div class="bg-white/75 border border-hairline rounded p-4">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-inkMuted mb-3">
+                ECU KARAR ALGORİTMASI VE YAKIT KESME MANTIĞI
+              </div>
+              <svg viewBox="0 0 680 155" class="w-full h-auto" fill="none">
+                <!-- Node 1: ECU Sensors -->
+                <rect x="10" y="30" width="145" height="90" rx="4" fill="#F6F5F0" stroke="#1644D6" stroke-width="1.4"/>
+                <text x="82" y="55" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#1644D6">ECU SENSÖRLERİ</text>
+                <text x="82" y="75" text-anchor="middle" font-family="Inter" font-size="9.5" fill="#1E242B">• Hız = 0 km/s</text>
+                <text x="82" y="90" text-anchor="middle" font-family="Inter" font-size="9.5" fill="#1E242B">• Akü Şarjı > %75</text>
+                <text x="82" y="105" text-anchor="middle" font-family="Inter" font-size="9.5" fill="#1E242B">• Motor Sıcaklığı OK</text>
+
+                <!-- Arrow 1 -->
+                <line x1="155" y1="75" x2="195" y2="75" stroke="#1644D6" stroke-width="1.5"/>
+                <polygon points="195,71 203,75 195,79" fill="#1644D6"/>
+
+                <!-- Node 2: Decision Diamond / Box -->
+                <rect x="205" y="35" width="150" height="80" rx="4" fill="#DCE4FC" stroke="#1644D6" stroke-width="1.4"/>
+                <text x="280" y="62" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#1644D6">YÜK & DURUŞ ANALİZİ</text>
+                <text x="280" y="80" text-anchor="middle" font-family="Inter" font-size="9.5" fill="#1E242B">Dur-Kalk Trafik mi?</text>
+                <text x="280" y="95" text-anchor="middle" font-family="Inter" font-size="9.5" fill="#1E242B">Düşük Yük Sabit Hız mı?</text>
+
+                <!-- Split Arrows -->
+                <path d="M355,58 L405,36" stroke="#1644D6" stroke-width="1.4"/>
+                <polygon points="403,32 411,34 406,40" fill="#1644D6"/>
+
+                <path d="M355,92 L405,114" stroke="#1644D6" stroke-width="1.4"/>
+                <polygon points="406,110 411,116 403,118" fill="#1644D6"/>
+
+                <!-- Output A: Start-Stop -->
+                <rect x="415" y="10" width="250" height="54" rx="4" fill="#1644D6"/>
+                <text x="540" y="31" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="700" fill="#FFFFFF">START-STOP: TAM YAKIT KESME</text>
+                <text x="540" y="48" text-anchor="middle" font-family="Inter" font-size="10" fill="#DCE4FC">Enjektörler kapanır • 0.0 L/saat tüketim</text>
+
+                <!-- Output B: Cylinder Deactivation -->
+                <rect x="415" y="88" width="250" height="54" rx="4" fill="#F6F5F0" stroke="#1644D6" stroke-width="1.4"/>
+                <text x="540" y="109" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="700" fill="#1644D6">ACT: SİLİNDİR KAPAMA (4 → 2)</text>
+                <text x="540" y="126" text-anchor="middle" font-family="Inter" font-size="10" fill="#1E242B">2. ve 3. silindir valfleri kilitlenir (%10 tasarruf)</text>
+              </svg>
+            </div>
+
+            <!-- Key Figures Footer -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="border border-hairline bg-white/80 p-3.5 rounded flex items-center justify-between">
+                <div>
+                  <div class="font-mono text-[10px] text-inkMuted uppercase">BOŞTA RÖLANTİ TÜKETİMİ</div>
+                  <div contenteditable="true" class="font-display font-bold text-xl text-ink">0.6 – 1.0 Litre / Saat</div>
+                </div>
+                <span class="font-mono text-xs text-cobalt bg-cobaltWash px-2 py-1 rounded">KIRMIZI IŞIK KAYBI</span>
+              </div>
+              <div class="border border-cobalt bg-cobaltWash/40 p-3.5 rounded flex items-center justify-between">
+                <div>
+                  <div class="font-mono text-[10px] text-cobalt uppercase font-bold">START-STOP KAZANCI</div>
+                  <div contenteditable="true" class="font-display font-bold text-xl text-cobalt">%5 – %10 Tasarruf</div>
+                </div>
+                <span class="font-mono text-xs text-white bg-cobalt px-2 py-1 rounded">YOĞUN ŞEHİR TRAFİĞİ</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // BÖLÜM 3
+      // SLAYT 8
+      {
+        id: 8,
+        module: "BÖLÜM 3 // HAREKET FİZİĞİ",
+        pacing: "BÖLÜM 3 TOPLAM SÜRE: ~10 DAKİKA",
+        duration: "~2.5 DK",
+        title: "Hız ve Hava Direnci (Aerodinamik)",
+        subtitle: "Hızın Karesiyle Artan Rüzgar Direnci: Fd = ½ · ρ · v² · Cd · A",
+        note: "Fizik kuralları burada biraz acımasız işliyor. Bir aracın hızını iki katına çıkardığınızda, karşısına aldığı hava direnci iki kat değil, dört kat artar. 90 km/s hızla giderken motor gücünün yarısı havayı yarmaya harcanıyorsa, 120 km/s hıza çıktığınızda motorun neredeyse tüm eforu rüzgarla savaşmaya gider. Otoyolda hız sabitleyiciyi 130 yerine 110'a çekmek bile tek depoda yüzlerce kilometre fark yaratır.",
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Hız ve Hava Direnci (Aerodinamik)
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <!-- Quadratic Curve SVG -->
+              <div class="lg:col-span-7 bg-white/75 border border-hairline rounded p-4">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="font-mono text-[10px] uppercase text-inkMuted">HIZ (km/s) vs. AERODİNAMİK DİRENÇ KUVVETİ (v²)</span>
+                  <span class="font-mono text-xs font-bold text-cobalt">Fd = ½ · ρ · v² · Cd · A</span>
+                </div>
+                <svg viewBox="0 0 450 235" class="w-full h-auto" fill="none">
+                  <!-- Axes -->
+                  <line x1="45" y1="20" x2="45" y2="195" stroke="#1E242B" stroke-width="1.2"/>
+                  <line x1="45" y1="195" x2="425" y2="195" stroke="#1E242B" stroke-width="1.2"/>
+                  <!-- Horizontal Grid -->
+                  <line x1="45" y1="145" x2="425" y2="145" stroke="#D0CEC4" stroke-dasharray="3 3"/>
+                  <line x1="45" y1="95" x2="425" y2="95" stroke="#D0CEC4" stroke-dasharray="3 3"/>
+                  <line x1="45" y1="45" x2="425" y2="45" stroke="#D0CEC4" stroke-dasharray="3 3"/>
+
+                  <!-- Shaded Area under curve -->
+                  <path d="M45,195 Q210,182 405,32 L405,195 Z" fill="#DCE4FC" fill-opacity="0.6"/>
+                  <!-- Quadratic Curve -->
+                  <path d="M45,195 Q210,182 405,32" stroke="#1644D6" stroke-width="3"/>
+
+                  <!-- Reference Point 90 km/s -->
+                  <line x1="225" y1="142" x2="225" y2="195" stroke="#1644D6" stroke-dasharray="3 3"/>
+                  <circle cx="225" cy="142" r="5" fill="#1644D6"/>
+                  <text x="225" y="130" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#1644D6">90 km/s (REFERANS)</text>
+
+                  <!-- High Drag Point 120 km/s -->
+                  <line x1="330" y1="84" x2="330" y2="195" stroke="#1644D6" stroke-dasharray="3 3"/>
+                  <circle cx="330" cy="84" r="6" fill="#1644D6"/>
+                  <rect x="255" y="52" width="150" height="22" rx="3" fill="#1644D6"/>
+                  <text x="330" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#FFFFFF">120 km/s → +%20-25 YAKIT</text>
+
+                  <!-- X-Axis Labels -->
+                  <text x="45" y="212" font-family="JetBrains Mono" font-size="10" fill="#4A5568">0</text>
+                  <text x="135" y="212" font-family="JetBrains Mono" font-size="10" fill="#4A5568">60 km/s</text>
+                  <text x="215" y="212" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#1644D6">90 km/s</text>
+                  <text x="315" y="212" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#1644D6">120 km/s</text>
+                  <text x="390" y="212" font-family="JetBrains Mono" font-size="10" fill="#4A5568">140+</text>
+                </svg>
+              </div>
+
+              <!-- Right Physics Breakdown -->
+              <div class="lg:col-span-5 space-y-3.5">
+                <div class="border border-cobalt bg-cobaltWash/40 p-3.5 rounded">
+                  <div class="font-mono text-[11px] font-bold text-cobalt">KARESEL ARTIŞ KANUNU (v²)</div>
+                  <p contenteditable="true" class="text-xs text-ink mt-1 leading-relaxed">
+                    Hız <strong>2 katına</strong> çıktığında hava direnci <strong>4 katına</strong>, bu direnci yenmek için gereken motor gücü ise <strong>8 katına (v³)</strong> çıkar.
+                  </p>
+                </div>
+
+                <div class="border border-hairline bg-white/70 p-3.5 rounded space-y-2">
+                  <div class="flex justify-between items-center border-b border-hairline pb-1.5">
+                    <span class="font-mono text-xs text-inkMuted">90 km/s Sabit Hız</span>
+                    <span contenteditable="true" class="font-mono text-xs font-bold text-ink">Referans Tüketim (1.00x)</span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="font-mono text-xs text-cobalt font-bold">120 km/s Otoyol Hızı</span>
+                    <span contenteditable="true" class="font-mono text-xs font-bold text-cobalt">+%20 – %25 Yakıt Artışı</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLAYT 9
+      {
+        id: 9,
+        module: "BÖLÜM 3 // HAREKET FİZİĞİ",
+        pacing: "BÖLÜM 3 TOPLAM SÜRE: ~10 DAKİKA",
+        duration: "~2.5 DK",
+        title: "Günlük Hayattaki Aerodinamik Tuzaklar",
+        subtitle: "Tavan Bagajı (Portbagaj) Etkisi ve Açık Cam vs. Klima Eşik Hızı (~80 km/s)",
+        note: "Herkesin birbirine sorduğu klasik bir soru vardır: 'Camları açmak mı daha çok yaktırır, klimayı açmak mı?' Cevap tamamen hızınıza bağlı. Şehir içinde 50-60 km/s hızla giderken camları açmak daha ekonomiktir. Ancak 80 km/s hızın üzerine çıktığınızda açık camlar aracın içine paraşüt etkisi yapar ve hava akışını bozar. Uzun yolda camları kapatıp klimayı açmak çok daha tasarrufludur. Ayrıca tavan üstü portbagajları işiniz bittiğinde sökmezseniz, boşken bile yakıtı %15 artırır.",
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Günlük Hayattaki Aerodinamik Tuzaklar
+              </h2>
+            </div>
+
+            <!-- Airflow Streamline Diagram -->
+            <div class="bg-white/75 border border-hairline rounded p-4">
+              <div class="font-mono text-[10px] uppercase text-inkMuted mb-2">
+                HAVA AKIŞI VE TÜRBÜLANS ANALİZİ (Cd SÜRÜKLEME KATSAYISI BOZULMASI)
+              </div>
+              <svg viewBox="0 0 640 165" class="w-full h-auto" fill="none">
+                <!-- Laminar Airflow Lines -->
+                <path d="M20,45 Q180,35 280,22 Q410,18 610,48" stroke="#1644D6" stroke-width="1.2" stroke-dasharray="6 3"/>
+                <path d="M20,75 Q160,65 250,42 L390,42 Q490,55 610,78" stroke="#1644D6" stroke-width="1.5"/>
+
+                <!-- Roof Box (Portbagaj) -->
+                <rect x="275" y="34" width="105" height="22" rx="8" fill="#1644D6"/>
+                <text x="327" y="48" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" font-weight="700" fill="#FFFFFF">PORTBAGAJ (+%15)</text>
+
+                <!-- Car Silhouette -->
+                <path d="M135,115 L155,85 L235,58 L395,58 L465,86 L495,95 L495,125 L135,125 Z" fill="#DCE4FC" stroke="#1644D6" stroke-width="1.6"/>
+                <!-- Open Window Turbulence Swirl -->
+                <rect x="245" y="66" width="55" height="22" rx="2" fill="#F6F5F0" stroke="#1644D6" stroke-width="1.2"/>
+                <path d="M260,77 C268,70 278,84 285,76" stroke="#1644D6" stroke-width="1.3"/>
+                <text x="272" y="102" text-anchor="middle" font-family="JetBrains Mono" font-size="8" font-weight="700" fill="#1644D6">PARAŞÜT ETKİSİ</text>
+
+                <!-- Wheels -->
+                <circle cx="205" cy="126" r="22" fill="#F6F5F0" stroke="#1644D6" stroke-width="2.5"/>
+                <circle cx="205" cy="126" r="9" fill="#1644D6"/>
+                <circle cx="430" cy="126" r="22" fill="#F6F5F0" stroke="#1644D6" stroke-width="2.5"/>
+                <circle cx="430" cy="126" r="9" fill="#1644D6"/>
+
+                <!-- Road Line -->
+                <line x1="40" y1="149" x2="600" y2="149" stroke="#4A5568" stroke-width="1.2"/>
+              </svg>
+            </div>
+
+            <!-- 2-Column Decision Matrix -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="border border-hairline bg-white/80 p-3.5 rounded">
+                <div class="flex justify-between items-center">
+                  <span class="font-mono text-[11px] font-bold text-cobalt">TAVAN BAGAJI (ROOF BOX)</span>
+                  <span contenteditable="true" class="font-mono text-xs font-bold text-white bg-cobalt px-2 py-0.5 rounded">+%10 – %15 TÜKETİM</span>
+                </div>
+                <p contenteditable="true" class="text-xs text-ink mt-2 leading-relaxed">
+                  Aracın ön kesit alanını (A) ve sürükleme katsayısını (Cd) bozar. Boşken bile otoyolda ciddi rüzgar direnci oluşturur; kullanılmadığında sökülmelidir.
+                </p>
+              </div>
+
+              <div class="border border-cobalt bg-cobaltWash/35 p-3.5 rounded">
+                <div class="flex justify-between items-center">
+                  <span class="font-mono text-[11px] font-bold text-cobalt">AÇIK CAM vs. KLİMA KARARI</span>
+                  <span contenteditable="true" class="font-mono text-xs font-bold text-cobalt border border-cobalt px-2 py-0.5 rounded">EŞİK: ~80 km/s</span>
+                </div>
+                <p contenteditable="true" class="text-xs text-ink mt-2 leading-relaxed">
+                  <strong>&lt; 80 km/s (Şehir İçi):</strong> Camları açmak daha tasarrufludur.<br/>
+                  <strong>&gt; 80 km/s (Uzun Yol):</strong> Camları kapatıp klimayı açmak daha ekonomiktir.
+                </p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLAYT 10
+      {
+        id: 10,
+        module: "BÖLÜM 3 // HAREKET FİZİĞİ",
+        pacing: "BÖLÜM 3 TOPLAM SÜRE: ~10 DAKİKA",
+        duration: "~2.5 DK",
+        title: "Araç Ağırlığı ve Atalet Kuvveti",
+        subtitle: "Dur-Kalk Trafikte Kütle Cezası: F = m · a ve Hafif Malzeme Mühendisliği",
+        note: "Duran bir kütleyi harekete geçirmek, hareket halindeki bir kütleyi yürütmekten çok daha fazla enerji ister. Bu yüzden şehir içindeki dur-kalk trafikte araç ağırlığı en büyük düşmandır. Bagajda aylardır unutulan gereksiz eşyalar, ağır alet çantaları motora sürekli ekstra yük bindirir. Üreticilerin kaporta parçalarında çelik yerine alüminyum ve kompozit malzemelere geçmesinin ana sebebi de budur.",
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Araç Ağırlığı ve Atalet Kuvveti
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <!-- Bubble Chart: Vehicle Weight vs City Fuel Consumption -->
+              <div class="lg:col-span-7 bg-white/75 border border-hairline rounded p-4">
+                <div class="font-mono text-[10px] uppercase text-inkMuted mb-2">
+                  ARAÇ KÜTLESİ (kg) vs. ŞEHİR İÇİ YAKIT TÜKETİMİ (L/100 km) — BALON GRAFİĞİ
+                </div>
+                <svg viewBox="0 0 450 230" class="w-full h-auto" fill="none">
+                  <line x1="45" y1="20" x2="45" y2="190" stroke="#1E242B" stroke-width="1.2"/>
+                  <line x1="45" y1="190" x2="425" y2="190" stroke="#1E242B" stroke-width="1.2"/>
+                  <line x1="45" y1="135" x2="425" y2="135" stroke="#D0CEC4" stroke-dasharray="3 3"/>
+                  <line x1="45" y1="80" x2="425" y2="80" stroke="#D0CEC4" stroke-dasharray="3 3"/>
+
+                  <!-- Trend line -->
+                  <line x1="80" y1="165" x2="395" y2="48" stroke="#1644D6" stroke-width="1.2" stroke-dasharray="5 3"/>
+
+                  <!-- Bubble 1: Kompakt Hatchback -->
+                  <circle cx="110" cy="152" r="18" fill="#A8BCF7" stroke="#1644D6" stroke-width="1.3"/>
+                  <text x="110" y="155" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" font-weight="700" fill="#1E242B">1.150 kg</text>
+                  <text x="110" y="180" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#4A5568">5.8 L</text>
+
+                  <!-- Bubble 2: C-Sedan -->
+                  <circle cx="215" cy="118" r="24" fill="#6E8EEF" stroke="#1644D6" stroke-width="1.3"/>
+                  <text x="215" y="121" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#FFFFFF">1.400 kg</text>
+                  <text x="215" y="152" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#4A5568">7.1 L</text>
+
+                  <!-- Bubble 3: Ağır SUV -->
+                  <circle cx="345" cy="68" r="34" fill="#1644D6"/>
+                  <text x="345" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#FFFFFF">1.850 kg</text>
+                  <text x="345" y="79" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#DCE4FC">9.4 L/100km</text>
+
+                  <!-- X-Axis Labels -->
+                  <text x="95" y="208" font-family="JetBrains Mono" font-size="9.5" fill="#4A5568">1.100 kg</text>
+                  <text x="200" y="208" font-family="JetBrains Mono" font-size="9.5" fill="#4A5568">1.400 kg</text>
+                  <text x="325" y="208" font-family="JetBrains Mono" font-size="9.5" fill="#4A5568">1.850 kg</text>
+                </svg>
+              </div>
+
+              <!-- Right Callout Ledger -->
+              <div class="lg:col-span-5 space-y-3.5">
+                <div class="bg-cobalt text-white p-4 rounded">
+                  <div class="font-mono text-[10px] uppercase tracking-wider text-cobaltWash">ALTIN KURAL // KÜTLE CEZASI</div>
+                  <div contenteditable="true" class="font-display font-bold text-2xl mt-1">Her +50 kg Ekstra Yük = +%1 – %2 Yakıt</div>
+                  <p class="text-xs text-cobaltWash mt-1.5">Özellikle şehir içi dur-kalk trafikte ivmelenme enerjisini doğrudan artırır.</p>
+                </div>
+
+                <div class="border border-hairline bg-white/75 p-3.5 rounded space-y-2 text-xs">
+                  <div class="font-mono text-[11px] font-bold text-cobalt">MALZEME MÜHENDİSLİĞİ ÇÖZÜMLERİ</div>
+                  <p contenteditable="true" class="text-ink leading-relaxed">
+                    • Kaput ve kapılarda <strong>Alüminyum Alaşım</strong> (-%35 ağırlık)<br/>
+                    • Şaside <strong>Yüksek Mukavemetli Çelik (UHSS)</strong><br/>
+                    • Bagajdaki gereksiz yüklerin boşaltılması (Sıfır maliyetli kazanç)
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLAYT 11
+      {
+        id: 11,
+        module: "BÖLÜM 3 // HAREKET FİZİĞİ",
+        pacing: "BÖLÜM 3 TOPLAM SÜRE: ~10 DAKİKA",
+        duration: "~2.5 DK",
+        title: "Lastik Basıncı ve Yuvarlanma Direnci",
+        subtitle: "Temas Yüzeyi Deformasyonu ve Aylık PSI Kontrolünün Yakıt Ekonomisine Etkisi",
+        note: "Lastikler aracın yerle temas eden tek noktasıdır. Havası %20 inmiş bir lastik yola daha fazla yayılır ve asfaltla arasındaki sürtünme artar. Bu da aracın sanki hafif el freni çekiliymiş gibi gitmesine sebep olur. Ayda bir kez benzinlikte lastik havalarını kontrol etmek, sıfır maliyetle yapabileceğiniz en kolay tasarruf yöntemidir.",
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Lastik Basıncı ve Yuvarlanma Direnci
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <!-- Tire Cross-Section Comparison SVG -->
+              <div class="lg:col-span-7 bg-white/75 border border-hairline rounded p-4">
+                <div class="font-mono text-[10px] uppercase text-inkMuted mb-2">
+                  LASTİK KESİT DEFORMASYONU VE YUVARLANMA DİRENCİ KARŞILAŞTIRMASI
+                </div>
+                <svg viewBox="0 0 460 215" class="w-full h-auto" fill="none">
+                  <!-- LEFT: Under-inflated Tire -->
+                  <text x="115" y="22" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#4A5568">DÜŞÜK BASINÇ (-%20 PSI)</text>
+                  <!-- Bulging tire cross section -->
+                  <path d="M65,55 C45,95 42,145 55,165 L175,165 C188,145 185,95 165,55 Z" fill="#DCE4FC" stroke="#1644D6" stroke-width="1.8"/>
+                  <rect x="75" y="45" width="80" height="14" rx="3" fill="#4A5568"/>
+                  <!-- Wide Contact Patch Highlight -->
+                  <line x1="45" y1="166" x2="185" y2="166" stroke="#1644D6" stroke-width="4"/>
+                  <text x="115" y="185" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#1644D6">GENİŞ SÜRTÜNME ALANI (+%5 YAKIT)</text>
+
+                  <!-- Divider -->
+                  <line x1="230" y1="20" x2="230" y2="195" stroke="#D0CEC4" stroke-dasharray="4 4"/>
+
+                  <!-- RIGHT: Optimal PSI Tire -->
+                  <text x="345" y="22" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#1644D6">İDEAL BASINÇ (32–36 PSI)</text>
+                  <path d="M300,55 C288,95 288,140 298,165 L392,165 C402,140 402,95 390,55 Z" fill="#F6F5F0" stroke="#1644D6" stroke-width="1.8"/>
+                  <rect x="305" y="45" width="80" height="14" rx="3" fill="#1644D6"/>
+                  <!-- Optimal Contact Patch -->
+                  <line x1="296" y1="166" x2="394" y2="166" stroke="#1644D6" stroke-width="4"/>
+                  <text x="345" y="185" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#1E242B">OPTİMUM TEMAS & DÜŞÜK ISINMA</text>
+                </svg>
+              </div>
+
+              <!-- Right Gauge & Spec Card -->
+              <div class="lg:col-span-5 space-y-3.5">
+                <div class="border border-cobalt bg-cobaltWash/40 p-4 rounded">
+                  <div class="font-mono text-[10px] font-bold text-cobalt uppercase">BASINÇ KAYBI CEZASI</div>
+                  <div contenteditable="true" class="font-display font-bold text-2xl text-cobalt mt-1">%20 Düşük Hava Basıncı</div>
+                  <div contenteditable="true" class="font-mono text-xs font-bold text-ink mt-1">= +%3 – %5 Yakıt Artışı & Erken Aşınma</div>
+                </div>
+
+                <div class="border border-hairline bg-white/80 p-3.5 rounded text-xs space-y-1.5">
+                  <div class="font-mono text-[11px] font-bold text-cobalt">PRATİK MÜHENDİSLİK KURALI</div>
+                  <p contenteditable="true" class="text-ink leading-relaxed">
+                    • Lastik basıncı her <strong>10°C sıcaklık düşüşünde ~1–2 PSI</strong> azalır.<br/>
+                    • Ölçümler mutlaka <strong>lastikler soğukken</strong> (sabah ilk sürüşte) yapılmalıdır.<br/>
+                    • A sınıfı düşük yuvarlanma dirençli (LRR) lastikler %3–4 ekstra tasarruf sağlar.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // BÖLÜM 4
+      // SLAYT 12
+      {
+        id: 12,
+        module: "BÖLÜM 4 // SÜRÜCÜ ALIŞKANLIKLARI VE BAKIM",
+        pacing: "BÖLÜM 4 TOPLAM SÜRE: ~9 DAKİKA",
+        duration: "~3.0 DK",
+        title: "Motor Devri (RPM) ve Vites Kullanım Haritası",
+        subtitle: "Özgül Yakıt Tüketimi (BSFC) Isı Haritası ve İdeal Vites Geçiş Aralıkları",
+        note: "Aracı yüksek devirde bağırtarak kullanmak ne kadar zararlıysa, çok düşük devirde yüksek viteste boğarak kullanmak da o kadar zararlıdır. Ekrandaki yeşil bölge motorun en rahat nefes aldığı ve en az yakıtla en yüksek torku ürettiği alandır. Vites geçişlerini bu devir aralıklarında yapmak motoru yormadan ilerlemenizi sağlar.",
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Motor Devri (RPM) ve Vites Kullanım Haritası
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <!-- Single-Hue Cobalt Heatmap (RPM vs Throttle Load) -->
+              <div class="lg:col-span-7 bg-white/80 border border-hairline rounded p-4">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="font-mono text-[10px] uppercase text-inkMuted">MOTOR DEVRİ (RPM) vs. GAZ PEDALI YÜKÜ (%)</span>
+                  <span class="font-mono text-[10px] font-bold text-cobalt">KOYU KOBALT = EN VERİMLİ BÖLGE</span>
+                </div>
+                <svg viewBox="0 0 440 220" class="w-full h-auto" fill="none">
+                  <!-- Heatmap Grid (5 cols x 4 rows) -->
+                  <!-- Row 1 (High Load 80-100%) -->
+                  <rect x="65" y="25" width="68" height="38" fill="#DCE4FC" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="133" y="25" width="68" height="38" fill="#6E8EEF" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="201" y="25" width="68" height="38" fill="#3B66E3" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="269" y="25" width="68" height="38" fill="#A8BCF7" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="337" y="25" width="68" height="38" fill="#DCE4FC" stroke="#F6F5F0" stroke-width="2"/>
+
+                  <!-- Row 2 (Optimal Load 50-80%) -->
+                  <rect x="65" y="63" width="68" height="38" fill="#A8BCF7" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="133" y="63" width="68" height="38" fill="#1644D6" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="201" y="63" width="68" height="38" fill="#1644D6" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="269" y="63" width="68" height="38" fill="#6E8EEF" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="337" y="63" width="68" height="38" fill="#DCE4FC" stroke="#F6F5F0" stroke-width="2"/>
+                  <text x="201" y="86" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#FFFFFF">İDEAL VERİM BÖLGESİ</text>
+
+                  <!-- Row 3 (Cruising Load 25-50%) -->
+                  <rect x="65" y="101" width="68" height="38" fill="#DCE4FC" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="133" y="101" width="68" height="38" fill="#3B66E3" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="201" y="101" width="68" height="38" fill="#3B66E3" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="269" y="101" width="68" height="38" fill="#A8BCF7" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="337" y="101" width="68" height="38" fill="#ECEAE1" stroke="#F6F5F0" stroke-width="2"/>
+
+                  <!-- Row 4 (Low Load 0-25%) -->
+                  <rect x="65" y="139" width="68" height="38" fill="#ECEAE1" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="133" y="139" width="68" height="38" fill="#A8BCF7" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="201" y="139" width="68" height="38" fill="#DCE4FC" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="269" y="139" width="68" height="38" fill="#ECEAE1" stroke="#F6F5F0" stroke-width="2"/>
+                  <rect x="337" y="139" width="68" height="38" fill="#ECEAE1" stroke="#F6F5F0" stroke-width="2"/>
+
+                  <!-- Y-Axis Labels -->
+                  <text x="58" y="48" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#4A5568">%100</text>
+                  <text x="58" y="86" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#1644D6" font-weight="700">%70</text>
+                  <text x="58" y="124" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#4A5568">%40</text>
+                  <text x="58" y="162" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#4A5568">%15</text>
+
+                  <!-- X-Axis RPM Labels -->
+                  <text x="99" y="195" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#4A5568">1.200</text>
+                  <text x="167" y="195" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#1644D6">2.000</text>
+                  <text x="235" y="195" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#1644D6">2.500</text>
+                  <text x="303" y="195" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#4A5568">3.500</text>
+                  <text x="371" y="195" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#4A5568">4.500+</text>
+                </svg>
+              </div>
+
+              <!-- Right Ideal Shift Windows -->
+              <div class="lg:col-span-5 space-y-3.5">
+                <div class="border border-cobalt bg-cobaltWash/40 p-3.5 rounded">
+                  <div class="font-mono text-[10px] font-bold text-cobalt">DİZEL MOTOR İDEAL VİTES ARALIĞI</div>
+                  <div contenteditable="true" class="font-display font-bold text-2xl text-cobalt mt-0.5">1.800 – 2.200 RPM</div>
+                </div>
+
+                <div class="border border-cobalt bg-white/80 p-3.5 rounded">
+                  <div class="font-mono text-[10px] font-bold text-cobalt">BENZİNLİ MOTOR İDEAL VİTES ARALIĞI</div>
+                  <div contenteditable="true" class="font-display font-bold text-2xl text-ink mt-0.5">2.000 – 2.500 RPM</div>
+                </div>
+
+                <div class="border-t border-hairline pt-2.5 text-xs text-inkMuted">
+                  <strong>Kritik Uyarı:</strong> Çok düşük devirde (1.200 RPM altı) tam gaz yapmak hem yakıtı artırır hem de krank yataklarına aşırı yük bindirir.
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLAYT 13
+      {
+        id: 13,
+        module: "BÖLÜM 4 // SÜRÜCÜ ALIŞKANLIKLARI VE BAKIM",
+        pacing: "BÖLÜM 4 TOPLAM SÜRE: ~9 DAKİKA",
+        duration: "~3.0 DK",
+        title: "Öngörülü Sürüş ve “Zero Fuel Cut-Off” Teknolojisi",
+        subtitle: "Viteste Gazsız Süzülme (Engine Braking) ile Enjektörlerin Yakıtı Tamamen Kesmesi",
+        note: "Burada birçok sürücünün yanlış bildiği çok önemli bir teknik detay var. Yokuş aşağı inerken veya ileride kırmızı ışık yandığını gördüğünüzde vitesi boşa atmak yakıt tasarrufu sağlamaz; aksine motor rölantide kalmamak için yakıt yakmaya devam eder. Ama aracı viteste bırakıp sadece ayağınızı gazdan çekerseniz, aracın kontrol ünitesi (ECU) tekerleklerin dönüş gücünü kullanır ve enjektörlere giden yakıtı tamamen keser. Anlık tüketim sıfıra iner. İleriyi okuyarak gazı erken bırakmak tek başına %15-20 tasarruf demektir.",
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Öngörülü Sürüş ve “Zero Fuel Cut-Off” Teknolojisi
+              </h2>
+            </div>
+
+            <!-- Timeline / Distance Fuel Flow Graph -->
+            <div class="bg-white/80 border border-hairline rounded p-4">
+              <div class="font-mono text-[10px] uppercase text-inkMuted mb-2">
+                KIRMIZI IŞIĞA YAKLAŞMA SENARYOSU (300 METRE MESAFE — ANLIK YAKIT AKIŞI)
+              </div>
+              <svg viewBox="0 0 640 175" class="w-full h-auto" fill="none">
+                <line x1="40" y1="135" x2="600" y2="135" stroke="#1E242B" stroke-width="1.2"/>
+                <line x1="40" y1="25" x2="40" y2="135" stroke="#1E242B" stroke-width="1.2"/>
+
+                <!-- Scenario A: Late Braking / Neutral Coasting (Dashed Grey) -->
+                <path d="M40,55 L440,55 L465,112 L580,112" stroke="#64748B" stroke-width="2" stroke-dasharray="5 4"/>
+                <text x="310" y="45" font-family="JetBrains Mono" font-size="9.5" fill="#4A5568">SENARYO A: SON ANA KADAR GAZ + VİTES BOŞTA (0.8 L/saat harcar)</text>
+
+                <!-- Scenario B: Early Lift-Off in Gear (Solid Cobalt dropping to 0.0 L) -->
+                <path d="M40,55 L210,55 L225,134 L580,134" stroke="#1644D6" stroke-width="3"/>
+                <circle cx="225" cy="134" r="5" fill="#1644D6"/>
+                <rect x="245" y="92" width="275" height="28" rx="4" fill="#1644D6"/>
+                <text x="382" y="110" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#FFFFFF">ZERO FUEL CUT-OFF = 0.0 L / 100 km</text>
+
+                <!-- Distance Axis -->
+                <text x="40" y="153" font-family="JetBrains Mono" font-size="9.5" fill="#4A5568">300m KALA</text>
+                <text x="210" y="153" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#1644D6">200m (GAZ KESİLİR)</text>
+                <text x="535" y="153" font-family="JetBrains Mono" font-size="9.5" fill="#1E242B">0m (DURUŞ)</text>
+              </svg>
+            </div>
+
+            <!-- Two Comparison Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="border border-hairline bg-white/60 p-3.5 rounded">
+                <div class="font-mono text-[11px] font-bold text-inkMuted">YANLIŞ BİLİNEN ALIŞKANLIK: BOŞA ATMAK</div>
+                <p contenteditable="true" class="text-xs text-ink mt-1 leading-relaxed">
+                  Vites boşa alındığında tekerleklerin motoru çevirme bağı kopar. Motor stop etmemek için rölanti yakıtı püskürtmeye devam eder.
+                </p>
+              </div>
+              <div class="border border-cobalt bg-cobaltWash/40 p-3.5 rounded">
+                <div class="font-mono text-[11px] font-bold text-cobalt">DOĞRU TEKNİK: VİTESTE GAZSIZ SÜZÜLME</div>
+                <p contenteditable="true" class="text-xs text-ink mt-1 leading-relaxed">
+                  Araç vitesteyken gazdan ayak çekildiğinde ECU enjektörleri kapatır (<strong>0.0 L/100 km</strong>). Tek başına <strong>%15 – %20</strong> tasarruf sağlar.
+                </p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLAYT 14
+      {
+        id: 14,
+        module: "BÖLÜM 4 // SÜRÜCÜ ALIŞKANLIKLARI VE BAKIM",
+        pacing: "BÖLÜM 4 TOPLAM SÜRE: ~9 DAKİKA",
+        duration: "~3.0 DK",
+        title: "Periyodik Bakımın Yakıta Etkisi",
+        subtitle: "İhmal Edilen Mekanik Parçaların Oluşturduğu Yakıt Cezası Çizelgesi",
+        note: "Bakımı geciktirilen bir araçtan tasarruf beklemek mümkün değildir. Örneğin hava filtresi tozla dolduğunda motor içeriye yeterince oksijen çekemez; bu durumda beyin karışımı dengelemek için daha fazla yakıt gönderir. Yani 300-500 liralık bir hava filtresini zamanında değiştirmemek, depodan binlerce liralık yakıtın uçup gitmesine neden olur.",
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Periyodik Bakımın Yakıta Etkisi
+              </h2>
+            </div>
+
+            <!-- Crisp Hairline Spec Ledger Table -->
+            <div class="border border-hairline rounded overflow-x-auto bg-white/85">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-cobalt bg-[#ECEAE1] font-mono text-[11px] uppercase">
+                    <th class="p-3 text-ink">BAKIM KALEMİ</th>
+                    <th class="p-3 text-inkMuted">TEKNİK ETKİ MEKANİZMASI</th>
+                    <th class="p-3 text-cobalt font-bold text-right">İHMAL EDİLİRSE YAKIT CEZASI</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline">
+                  <tr>
+                    <td contenteditable="true" class="p-3 font-semibold text-ink">Tıkalı Hava Filtresi</td>
+                    <td contenteditable="true" class="p-3 text-xs text-inkMuted">Silindire giren O₂ azalır; ECU zengin karışım gönderir.</td>
+                    <td contenteditable="true" class="p-3 font-mono font-bold text-cobalt text-right">+%10 Yakıt Cezası</td>
+                  </tr>
+                  <tr>
+                    <td contenteditable="true" class="p-3 font-semibold text-ink">Eskimiş Bujiler / Ateşleme</td>
+                    <td contenteditable="true" class="p-3 text-xs text-inkMuted">Teikleme ve eksik yanma (misfire); çiğ yakıt atımı.</td>
+                    <td contenteditable="true" class="p-3 font-mono font-bold text-cobalt text-right">+%15 – %30 Yakıt Cezası</td>
+                  </tr>
+                  <tr>
+                    <td contenteditable="true" class="p-3 font-semibold text-ink">Yanlış Viskoziteli Motor Yağı</td>
+                    <td contenteditable="true" class="p-3 text-xs text-inkMuted">Hidrodinamik yağ filmi direnci ve iç sürtünme artışı.</td>
+                    <td contenteditable="true" class="p-3 font-mono font-bold text-cobalt text-right">+%2 – %4 Sürtünme Kaybı</td>
+                  </tr>
+                  <tr>
+                    <td contenteditable="true" class="p-3 font-semibold text-ink">Bozuk Rot Ayarı (Wheel Alignment)</td>
+                    <td contenteditable="true" class="p-3 text-xs text-inkMuted">Tekerleklerin yanal sürüklenmesi ve yuvarlanma direnci.</td>
+                    <td contenteditable="true" class="p-3 font-mono font-bold text-cobalt text-right">+%3 – %5 Yuvarlanma Direnci</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="bg-cobaltWash/50 border-l-4 border-cobalt p-3 rounded text-xs text-ink">
+              <strong>Mühendislik Özeti:</strong> Periyodik bakım masrafı bir gider kalemi değil, yakıt faturasından %10–15 geri dönüş sağlayan doğrudan bir yatırımdır.
+            </div>
+          </div>
+        `
+      },
+
+      // BÖLÜM 5
+      // SLAYT 15
+      {
+        id: 15,
+        module: "BÖLÜM 5 // YENİ NESİL SİSTEMLER VE ÖZET",
+        pacing: "BÖLÜM 5 TOPLAM SÜRE: ~8 DAKİKA",
+        duration: "~2.0 DK",
+        title: "Hibrit Sistemler ve Rejeneratif Frenleme",
+        subtitle: "Kinetik Enerjinin Isı Olarak Çöpe Gitmesi Yerine Bataryaya Geri Kazanılması",
+        note: "Normal bir araçta frene bastığınızda, aracın hareket enerjisi fren disklerinde sürtünmeye ve ısıya dönüşerek tamamen çöpe gider. Hibrit ve elektrikli araçlarda ise rejeneratif frenleme sistemi vardır. Ayağınızı gazdan çektiğiniz veya frene dokunduğunuz anda elektrik motoru tersine bir jeneratör gibi çalışır; aracı yavaşlatırken ortaya çıkan o enerjiyi elektriğe çevirip bataryaya geri doldurur. Bu yüzden hibrit araçlar şehir içi dur-kalk trafikte benzinli araçların neredeyse yarısı kadar yakar.",
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Hibrit Sistemler ve Rejeneratif Frenleme
+              </h2>
+            </div>
+
+            <!-- Isometric Hybrid Power Flow SVG -->
+            <div class="bg-white/80 border border-hairline rounded p-4">
+              <div class="font-mono text-[10px] uppercase text-inkMuted mb-2">
+                HİBRİT GÜÇ AKTARIM MİMARİSİ & REJENERATİF ENERJİ GERİ KAZANIM DÖNGÜSÜ
+              </div>
+              <svg viewBox="0 0 650 185" class="w-full h-auto" fill="none">
+                <!-- ICE Engine Block -->
+                <rect x="25" y="25" width="145" height="65" rx="4" fill="#F6F5F0" stroke="#1644D6" stroke-width="1.5"/>
+                <text x="97" y="52" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#1E242B">İÇTEN YANMALI MOTOR</text>
+                <text x="97" y="68" text-anchor="middle" font-family="Inter" font-size="9.5" fill="#4A5568">Atkinson Çevrimi (%42 Verim)</text>
+
+                <!-- Battery Pack -->
+                <rect x="25" y="110" width="145" height="55" rx="4" fill="#DCE4FC" stroke="#1644D6" stroke-width="1.5"/>
+                <text x="97" y="134" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#1644D6">LİTYUM-İYON BATARYA</text>
+                <text x="97" y="150" text-anchor="middle" font-family="Inter" font-size="9.5" fill="#1E242B">Geri Kazanılan Enerji Deposu</text>
+
+                <!-- Power Split / Inverter -->
+                <rect x="235" y="55" width="155" height="80" rx="4" fill="#1644D6"/>
+                <text x="312" y="85" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="700" fill="#FFFFFF">GÜÇ DAĞITIM ÜNİTESİ</text>
+                <text x="312" y="102" text-anchor="middle" font-family="Inter" font-size="9.5" fill="#DCE4FC">& Elektrik Motoru / Jeneratör</text>
+                <text x="312" y="118" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#FFFFFF">ÇİFT YÖNLÜ ENERJİ AKIŞI</text>
+
+                <!-- Wheels / Kinetic Energy -->
+                <circle cx="535" cy="95" r="46" fill="#F6F5F0" stroke="#1644D6" stroke-width="2"/>
+                <circle cx="535" cy="95" r="24" fill="#DCE4FC" stroke="#1644D6" stroke-width="1.5"/>
+                <text x="535" y="98" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#1644D6">TEKERLEKLER</text>
+
+                <!-- Forward Power Arrows -->
+                <line x1="170" y1="58" x2="232" y2="78" stroke="#1644D6" stroke-width="1.5"/>
+                <line x1="390" y1="82" x2="486" y2="82" stroke="#1644D6" stroke-width="2"/>
+                <polygon points="484,78 492,82 484,86" fill="#1644D6"/>
+
+                <!-- Regenerative Braking Return Arrow (Dashed Cobalt) -->
+                <path d="M488,112 L392,112" stroke="#1644D6" stroke-width="2" stroke-dasharray="4 3"/>
+                <polygon points="395,108 387,112 395,116" fill="#1644D6"/>
+                <path d="M235,120 L173,136" stroke="#1644D6" stroke-width="2" stroke-dasharray="4 3"/>
+                <polygon points="176,131 169,137 178,139" fill="#1644D6"/>
+                <text x="440" y="155" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#1644D6">← REJENERATİF FRENLEME (KİNETİK → ELEKTRİK)</text>
+              </svg>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div class="border border-hairline bg-white/75 p-3 rounded">
+                <span class="font-mono font-bold text-inkMuted">KONVANSİYONEL FRENLEME:</span>
+                <p contenteditable="true" class="text-ink mt-1">Kinetik enerji fren disklerinde sürtünme ısısına dönüşerek atmosfere atılır (%100 enerji kaybı).</p>
+              </div>
+              <div class="border border-cobalt bg-cobaltWash/40 p-3 rounded">
+                <span class="font-mono font-bold text-cobalt">REJENERATİF SİSTEM KAZANCI:</span>
+                <p contenteditable="true" class="text-ink mt-1">Frenleme enerjisinin <strong>%60–70’i</strong> geri kazanılır; şehir içi tüketim benzinli araçlara göre <strong>%40–50</strong> düşer.</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLAYT 16
+      {
+        id: 16,
+        module: "BÖLÜM 5 // YENİ NESİL SİSTEMLER VE ÖZET",
+        pacing: "BÖLÜM 5 TOPLAM SÜRE: ~8 DAKİKA",
+        duration: "~2.0 DK",
+        title: "Yakıt ve Motor Tiplerinin Verimlilik Karşılaştırması",
+        subtitle: "Termal ve Elektriksel Enerji Dönüşüm Verimliliği: Benzin, Dizel, LPG, Hibrit ve BEV",
+        note: "Büyük resme baktığımızda teknolojinin nereye gittiğini bu tablo çok net özetliyor. İçten yanmalı motorlar fiziksel sınırları gereği %30-40 verimlilik bandında sıkışmış durumda. Tam elektrikli motorlarda ise yanma veya büyük sürtünme kayıpları olmadığı için bataryadaki enerjinin neredeyse %90'ı doğrudan harekete dönüşüyor.",
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Yakıt ve Motor Tiplerinin Verimlilik Karşılaştırması
+              </h2>
+            </div>
+
+            <div class="border border-hairline rounded overflow-x-auto bg-white/85">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-cobalt bg-[#ECEAE1] font-mono text-[11px] uppercase">
+                    <th class="p-3 text-ink">GÜÇ ÜNİTESİ TİPİ</th>
+                    <th class="p-3 text-cobalt font-bold">ENERJİ VERİMLİLİĞİ</th>
+                    <th class="p-3 text-inkMuted">VERİM GRAFİĞİ</th>
+                    <th class="p-3 text-inkMuted">TEMEL KARAKTERİSTİK</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline">
+                  <tr>
+                    <td class="p-3 font-semibold text-ink">Benzinli (İçten Yanmalı)</td>
+                    <td contenteditable="true" class="p-3 font-mono font-bold text-ink">~%30</td>
+                    <td class="p-3 w-40"><div class="h-3 bg-[#ECEAE1] rounded"><div class="h-full bg-cobaltTint rounded" style="width:30%"></div></div></td>
+                    <td contenteditable="true" class="p-3 text-xs text-inkMuted">Yüksek egzoz ve soğutma ısısı kaybı</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-semibold text-ink">LPG (Otogaz Dönüşüm)</td>
+                    <td contenteditable="true" class="p-3 font-mono font-bold text-ink">~%29 – %31</td>
+                    <td class="p-3 w-40"><div class="h-3 bg-[#ECEAE1] rounded"><div class="h-full bg-cobaltTint rounded" style="width:31%"></div></div></td>
+                    <td contenteditable="true" class="p-3 text-xs text-inkMuted">Birim yakıt maliyeti düşük, hacimsel tüketim +%15 fazla</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-semibold text-ink">Dizel (Yüksek Sıkıştırma)</td>
+                    <td contenteditable="true" class="p-3 font-mono font-bold text-ink">~%40</td>
+                    <td class="p-3 w-40"><div class="h-3 bg-[#ECEAE1] rounded"><div class="h-full bg-cobaltSoft rounded" style="width:40%"></div></div></td>
+                    <td contenteditable="true" class="p-3 text-xs text-inkMuted">Uzun yolda yüksek tork ve düşük devir verimi</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-semibold text-cobalt">Tam Hibrit (HEV)</td>
+                    <td contenteditable="true" class="p-3 font-mono font-bold text-cobalt">~%42+</td>
+                    <td class="p-3 w-40"><div class="h-3 bg-[#ECEAE1] rounded"><div class="h-full bg-cobaltMid rounded" style="width:45%"></div></div></td>
+                    <td contenteditable="true" class="p-3 text-xs text-ink">Rejeneratif frenleme + şehir içi elektrik desteği</td>
+                  </tr>
+                  <tr class="bg-cobaltWash/35">
+                    <td class="p-3 font-bold text-cobalt">Tam Elektrikli (BEV)</td>
+                    <td contenteditable="true" class="p-3 font-mono font-bold text-cobalt">%85 – %90</td>
+                    <td class="p-3 w-40"><div class="h-3 bg-[#ECEAE1] rounded"><div class="h-full bg-cobalt rounded" style="width:88%"></div></div></td>
+                    <td contenteditable="true" class="p-3 text-xs font-medium text-ink">Yanma kaybı yok; batarya enerjisi doğrudan harekete dönüşür</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+      },
+
+      // SLAYT 17
+      {
+        id: 17,
+        module: "BÖLÜM 5 // YENİ NESİL SİSTEMLER VE ÖZET",
+        pacing: "BÖLÜM 5 TOPLAM SÜRE: ~8 DAKİKA",
+        duration: "~2.0 DK",
+        title: "Yıllık Tasarruf Simülasyonu (Gerçekçi Bir Senaryo)",
+        subtitle: "Yılda 15.000 km Yapan Ortalama Bir Araç İçin Öncesi ve Sonrası Mühendislik Analizi",
+        note: "Buraya kadar anlattığımız her şeyi gerçek bir örneğe dökelim. Yılda ortalama 15 bin kilometre yol yapan bir sürücü; lastik havalarına dikkat ederek, bakımlarını aksatmayarak, otoyolda hız sınırlarına uyarak ve erken gaz kesme alışkanlığı kazanarak yılda ortalama 315 litre yakıtı cebinde tutabilir. Bu da her 4 depodan 1'inin bedavaya gelmesi demektir.",
+        render: () => `
+          <div class="space-y-4">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Yıllık Tasarruf Simülasyonu (Gerçekçi Bir Senaryo)
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <!-- Before vs After SVG Bar Chart -->
+              <div class="lg:col-span-6 bg-white/80 border border-hairline rounded p-4">
+                <div class="font-mono text-[10px] uppercase text-inkMuted mb-2">
+                  YILLIK 15.000 KM BAZLI YAKIT TÜKETİM KARŞILAŞTIRMASI (LİTRE/YIL)
+                </div>
+                <svg viewBox="0 0 380 220" class="w-full h-auto" fill="none">
+                  <line x1="30" y1="185" x2="350" y2="185" stroke="#1E242B" stroke-width="1.2"/>
+
+                  <!-- Before Bar: 1.230 L -->
+                  <rect x="65" y="35" width="85" height="150" fill="#94A3B8"/>
+                  <text x="107" y="25" text-anchor="middle" font-family="JetBrains Mono" font-size="13" font-weight="700" fill="#4A5568">1.230 L</text>
+                  <text x="107" y="202" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#1E242B">ÖNCESİ (8.2 L/100km)</text>
+
+                  <!-- After Bar: 915 L -->
+                  <rect x="215" y="73.5" width="85" height="111.5" fill="#1644D6"/>
+                  <text x="257" y="63" text-anchor="middle" font-family="JetBrains Mono" font-size="13" font-weight="700" fill="#1644D6">915 L</text>
+                  <text x="257" y="202" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#1644D6">SONRASI (6.1 L/100km)</text>
+
+                  <!-- Savings Bracket -->
+                  <line x1="150" y1="35" x2="215" y2="35" stroke="#1644D6" stroke-dasharray="3 3"/>
+                  <line x1="257" y1="35" x2="257" y2="52" stroke="#1644D6" stroke-width="1.5"/>
+                  <text x="257" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#1644D6">-315 LİTRE (-%25)</text>
+                </svg>
+              </div>
+
+              <!-- Right Summary Metrics -->
+              <div class="lg:col-span-6 space-y-3">
+                <div class="border border-hairline bg-white/75 p-3 rounded flex justify-between items-center">
+                  <span class="text-xs text-inkMuted">Kontrolsüz Kullanım & Bakımsız Araç</span>
+                  <span contenteditable="true" class="font-mono font-bold text-sm text-ink">8.2 L/100 km → 1.230 L/Yıl</span>
+                </div>
+                <div class="border border-hairline bg-white/75 p-3 rounded flex justify-between items-center">
+                  <span class="text-xs text-inkMuted">Tasarruf Prensipleri Uygulandığında</span>
+                  <span contenteditable="true" class="font-mono font-bold text-sm text-cobalt">6.1 L/100 km → 915 L/Yıl</span>
+                </div>
+
+                <div class="bg-cobalt text-white p-4 rounded space-y-1">
+                  <div class="font-mono text-[10px] uppercase tracking-widest text-cobaltWash">NET YILLIK KAZANÇ</div>
+                  <div contenteditable="true" class="font-display font-bold text-2xl">315 Litre Yakıt (~%25 Tasarruf)</div>
+                  <div contenteditable="true" class="font-mono text-xs text-cobaltWash">+ ~730 kg Daha Az CO₂ Salınımı (Her 4 depodan 1'i bedava)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLAYT 18
+      {
+        id: 18,
+        module: "BÖLÜM 5 // YENİ NESİL SİSTEMLER VE ÖZET",
+        pacing: "BÖLÜM 5 TOPLAM SÜRE: ~8 DAKİKA (+ SORU & CEVAP)",
+        duration: "~2.0 DK",
+        title: "Sonuç ve Özet: Tasarrufun 3 Temel Taşı",
+        subtitle: "Mühendislik Altyapısı, Periyodik Bakım Disiplini ve Bilinçli Sürücü Davranışı",
+        note: "Özetlemek gerekirse arkadaşlar; araçlarda tasarruf tek bir mucizevi parçayla sağlanmıyor. Mühendislerin geliştirdiği teknolojiler bize harika bir altyapı sunuyor ama direksiyon başındaki en büyük tasarruf cihazı yine sürücünün kendisi. Dinlediğiniz için teşekkür ederim, sorularınız varsa alabilirim.",
+        render: () => `
+          <div class="space-y-6">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                Sonuç ve Özet: Tasarrufun 3 Temel Taşı
+              </h2>
+            </div>
+
+            <!-- 3-Column Engineering Summary Grid matching PDF Page 9 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <!-- Pillar 1 -->
+              <div class="border border-hairline bg-white/85 p-5 rounded flex flex-col justify-between">
+                <div>
+                  <div class="w-8 h-8 rounded-full bg-cobalt text-white font-mono font-bold text-sm flex items-center justify-center mb-3">1</div>
+                  <h3 contenteditable="true" class="font-display font-bold text-lg text-ink">Doğru Teknoloji Seçimi</h3>
+                  <p contenteditable="true" class="text-xs sm:text-sm text-inkMuted mt-2 leading-relaxed">
+                    Kullanım amacına uygun motor hacmi, verimli şanzıman (DCT/CVT) ve şehir içi ağırlıklı kullanımda hibrit/rejeneratif sistem tercihi.
+                  </p>
+                </div>
+                <div class="mt-4 pt-2.5 border-t border-hairline font-mono text-[10px] font-bold text-cobalt uppercase">
+                  TERMAL & AKTARMA VERİMİ
+                </div>
+              </div>
+
+              <!-- Pillar 2 -->
+              <div class="border border-hairline bg-white/85 p-5 rounded flex flex-col justify-between">
+                <div>
+                  <div class="w-8 h-8 rounded-full bg-cobalt text-white font-mono font-bold text-sm flex items-center justify-center mb-3">2</div>
+                  <h3 contenteditable="true" class="font-display font-bold text-lg text-ink">Düzenli Mekanik Bakım</h3>
+                  <p contenteditable="true" class="text-xs sm:text-sm text-inkMuted mt-2 leading-relaxed">
+                    Temiz hava filtresi, sağlıklı ateşleme bujileri, doğru viskoziteli motor yağı ve ayda bir kontrol edilen ideal lastik basıncı.
+                  </p>
+                </div>
+                <div class="mt-4 pt-2.5 border-t border-hairline font-mono text-[10px] font-bold text-cobalt uppercase">
+                  SÜRTÜNME & YANMA SAĞLIĞI
+                </div>
+              </div>
+
+              <!-- Pillar 3 -->
+              <div class="border border-cobalt bg-cobaltWash/35 p-5 rounded flex flex-col justify-between">
+                <div>
+                  <div class="w-8 h-8 rounded-full bg-cobalt text-white font-mono font-bold text-sm flex items-center justify-center mb-3">3</div>
+                  <h3 contenteditable="true" class="font-display font-bold text-lg text-cobalt">Bilinçli Sürüş Disiplini</h3>
+                  <p contenteditable="true" class="text-xs sm:text-sm text-ink mt-2 leading-relaxed">
+                    Otoyolda sabit hız, doğru devir (RPM) aralığında vites değişimi, gereksiz yükten kaçınma ve viteste erken gaz kesme alışkanlığı.
+                  </p>
+                </div>
+                <div class="mt-4 pt-2.5 border-t border-cobalt/30 font-mono text-[10px] font-bold text-cobalt uppercase">
+                  %15 – %25 DOĞRUDAN KAZANÇ
+                </div>
+              </div>
+            </div>
+
+            <!-- Final Briefing Banner -->
+            <div class="border-t border-b border-cobalt py-3 flex flex-wrap items-center justify-between gap-2">
+              <p contenteditable="true" class="text-xs sm:text-sm font-medium text-ink">
+                Direksiyon başındaki en etkili tasarruf sistemi, fizik kurallarını bilen bilinçli sürücünün kendisidir.
+              </p>
+              <span class="font-mono text-xs font-bold text-cobalt tracking-widest">TEKNİK BRİFİNG SONU // SORU & CEVAP</span>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // STATE & INTERACTIVE ENGINE
+    // =========================================================================
+    let currentIndex = 0;
+    let isEditMode = true;
+    let isNotesOpen = true;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2200);
+    }
+
+    function padZero(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function renderSidebar() {
+      const listEl = document.getElementById('slideList');
+      const countEl = document.getElementById('sidebarCount');
+      countEl.textContent = `${slidesData.length} SLAYT`;
+
+      listEl.innerHTML = slidesData.map((s, idx) => {
+        const active = idx === currentIndex;
+        return `
+          <button onclick="goToSlide(${idx})"
+            class="text-left shrink-0 lg:shrink w-48 lg:w-full p-2.5 rounded border transition flex flex-col gap-1 ${
+              active
+                ? 'bg-cobalt text-white border-cobalt shadow-xs'
+                : 'bg-[#F6F5F0] text-ink border-hairline hover:border-cobalt'
+            }">
+            <div class="flex items-center justify-between w-full font-mono text-[10px] ${active ? 'text-cobaltWash' : 'text-cobalt'}">
+              <span>SLAYT ${padZero(idx + 1)}</span>
+              <span>${s.duration}</span>
+            </div>
+            <div class="font-display font-bold text-xs leading-snug line-clamp-2">
+              ${s.title}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSlide() {
+      const slide = slidesData[currentIndex];
+      if (!slide) return;
+
+      const total = slidesData.length;
+      document.getElementById('slideModuleBadge').textContent = slide.module;
+      document.getElementById('slideTimingBadge').textContent = `SÜRE: ${slide.duration}`;
+      document.getElementById('slideNumberHeader').textContent = padZero(currentIndex + 1);
+      document.getElementById('slideTotalHeader').textContent = padZero(total);
+      document.getElementById('slideFooterCode').textContent = `REF-2026-${padZero(currentIndex + 1)}`;
+      document.getElementById('navCounter').textContent = `${padZero(currentIndex + 1)} / ${padZero(total)}`;
+
+      // Render main slide body
+      const bodyEl = document.getElementById('slideBody');
+      bodyEl.innerHTML = slide.render();
+
+      // Apply current edit mode state to all contenteditable elements
+      applyEditState();
+
+      // Update speaker notes
+      document.getElementById('modulePacingInfo').textContent = slide.pacing;
+      const noteEl = document.getElementById('speakerNoteText');
+      noteEl.textContent = slide.note;
+
+      renderSidebar();
+    }
+
+    // Save edits made to speaker notes directly back into state
+    document.getElementById('speakerNoteText').addEventListener('input', function () {
+      if (slidesData[currentIndex]) {
+        slidesData[currentIndex].note = this.textContent;
+      }
+    });
+
+    function goToSlide(idx) {
+      if (idx >= 0 && idx < slidesData.length) {
+        currentIndex = idx;
+        renderSlide();
+      }
+    }
+
+    function nextSlide() {
+      if (currentIndex < slidesData.length - 1) {
+        currentIndex++;
+        renderSlide();
+      } else {
+        showToast('Son slayttasınız (18 / 18)');
+      }
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderSlide();
+      } else {
+        showToast('İlk slayttasınız (01 / 18)');
+      }
+    }
+
+    function applyEditState() {
+      const editables = document.querySelectorAll('[contenteditable]');
+      editables.forEach((el) => {
+        el.setAttribute('contenteditable', isEditMode ? 'true' : 'false');
+      });
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const body = document.body;
+      const btn = document.getElementById('toggleEditBtn');
+      const label = document.getElementById('editLabel');
+      const dot = document.getElementById('editDot');
+
+      if (isEditMode) {
+        body.classList.add('edit-active');
+        btn.className = 'px-3 py-1.5 rounded border border-cobalt bg-cobaltWash text-cobalt font-mono text-xs font-semibold flex items-center gap-1.5 hover:bg-cobalt hover:text-white transition';
+        dot.className = 'w-2 h-2 rounded-full bg-cobalt';
+        label.textContent = 'DÜZENLEME AÇIK';
+        showToast('Canlı düzenleme aktif: Metinlere tıklayıp değiştirebilirsiniz');
+      } else {
+        body.classList.remove('edit-active');
+        btn.className = 'px-3 py-1.5 rounded border border-hairline bg-white text-inkMuted font-mono text-xs font-semibold flex items-center gap-1.5 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-inkMuted';
+        label.textContent = 'SALT OKUNUR';
+        showToast('Salt okunur sunum görünümüne geçildi');
+      }
+      applyEditState();
+    }
+
+    function toggleNotesDrawer() {
+      isNotesOpen = !isNotesOpen;
+      const drawer = document.getElementById('notesDrawer');
+      drawer.style.display = isNotesOpen ? 'block' : 'none';
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('Tam ekran modu tarayıcı tarafından engellendi');
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // Add Slide Modal Handlers
+    function openAddSlideModal() {
+      const modal = document.getElementById('addSlideModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddSlideModal() {
+      const modal = document.getElementById('addSlideModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmAddSlide() {
+      const mod = document.getElementById('newSlideModule').value.trim() || 'EK BÖLÜM // ÖZEL SLAYT';
+      const title = document.getElementById('newSlideTitle').value.trim() || 'Yeni Teknik Başlık';
+      const bulletsRaw = document.getElementById('newSlideBullets').value.trim();
+      const note = document.getElementById('newSlideNote').value.trim() || 'Bu slayt için konuşma notunuzu buraya yazabilirsiniz.';
+
+      const bullets = bulletsRaw
+        ? bulletsRaw.split('\n').filter((line) => line.trim() !== '')
+        : ['Teknik parametre ve ölçüm verisi', 'Mühendislik analizi ve saha uygulaması'];
+
+      const newSlide = {
+        id: Date.now(),
+        module: mod,
+        pacing: 'ÖZEL EKLENEN SLAYT',
+        duration: '~2.5 DK',
+        title: title,
+        subtitle: 'Kullanıcı Tarafından Eklenen Teknik Referans Sayfası',
+        note: note,
+        render: () => `
+          <div class="space-y-5">
+            <div>
+              <h2 contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-cobalt pb-2 border-b border-cobalt">
+                ${title}
+              </h2>
+            </div>
+            <div class="grid grid-cols-1 gap-3">
+              ${bullets.map((b, i) => `
+                <div class="border border-hairline bg-white/80 p-4 rounded flex items-start gap-3">
+                  <span class="font-mono text-xs font-bold text-white bg-cobalt px-2 py-0.5 rounded mt-0.5">${padZero(i + 1)}</span>
+                  <div contenteditable="true" class="text-sm sm:text-base text-ink font-medium">${b}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `
+      };
+
+      slidesData.splice(currentIndex + 1, 0, newSlide);
+      currentIndex++;
+      closeAddSlideModal();
+      renderSlide();
+      showToast('Yeni slayt başarıyla eklendi');
+
+      // Reset inputs
+      document.getElementById('newSlideTitle').value = '';
+      document.getElementById('newSlideBullets').value = '';
+      document.getElementById('newSlideNote').value = '';
+    }
+
+    function deleteCurrentSlide() {
+      if (slidesData.length <= 1) {
+        showToast('En az 1 slayt kalmalıdır');
+        return;
+      }
+      slidesData.splice(currentIndex, 1);
+      if (currentIndex >= slidesData.length) {
+        currentIndex = slidesData.length - 1;
+      }
+      renderSlide();
+      showToast('Slayt silindi');
+    }
+
+    // Keyboard navigation (disabled while actively typing inside an editable field)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAddSlideModal();
+        return;
+      }
+      const activeTag = document.activeElement;
+      if (activeTag && (activeTag.isContentEditable || activeTag.tagName === 'INPUT' || activeTag.tagName === 'TEXTAREA')) {
+        return;
+      }
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // Initialize on load
+    window.onload = function () {
+      renderSlide();
+    };
+  </script>
+</body>
+</html>
